@@ -230,3 +230,8 @@ footer p{margin:0 0 4px}
 .no-margin{margin:0}
 
 .inline-form input.honeypot{flex:none;width:0;height:0;min-width:0;padding:0;border:0}
+
+.compare-tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab-btn{border:1.5px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 20px;font:inherit;font-weight:800;cursor:pointer}
+.tab-btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.specs-note{color:var(--muted);font-size:13px;margin:0 0 10px}
