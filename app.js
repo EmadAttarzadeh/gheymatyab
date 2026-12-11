@@ -37,7 +37,7 @@ const DEFAULT_DEALS=[
  {title:'ایرپاد پرو ۲',note:'قیمتش بین فروشگاها حسابی فرق می‌کنه',badge:'چک کن',query:'ایرپاد پرو ۲'}];
 const DEFAULT_FAQ=[
  {question:'قیمتا چقدر تازه‌ان؟',answer:'قیمتا موقع جستجو زنده از فروشگاهای آنلاین گرفته میشن. با این حال ممکنه قیمت یا موجودی تو فروشگاه تغییر کرده باشه، پس قبل پرداخت همون‌جا چک کن.'},
- {question:'چرا اسم فروشگاها رو نشون نمیدین؟',answer:'واسه اینکه مقایسه‌ات فقط روی قیمت و شرایط خرید باشه، نه روی اسم. با دکمه مشاهده و خرید مستقیم به صفحه همون محصول تو فروشگاه میری.'},
+ {question:'اسم فروشگاه رو نشون میدین؟',answer:'آره، اسم فروشنده روی هر کارت و صفحه جزئیات محصول هست. جلوی فروشگاهایی که سایت رسمی دارن یا تایید شدن هم نشان تایید شده میاد تا راحت‌تر تصمیم بگیری.'},
  {question:'خرید از خود PingYou انجام میشه؟',answer:'نه. پینگ‌یو فقط مقایسه می‌کنه. خرید و پرداخت تو خود فروشگاه انجام میشه و مسئولیتی بابت سفارش با فروشگاه هست.'},
  {question:'اگه قیمت زنده برنگشت چه کار کنم؟',answer:'بعضی وقتا فروشگاها درخواست مستقیم مرورگر رو می‌بندن. تو اون حالت قیمت ساختگی نشون نمیدیم و لینک مستقیم همون جستجو تو هر فروشگاه رو میدیم.'},
  {question:'علاقه‌مندی و هشدار قیمت کجا ذخیره میشه؟',answer:'علاقه‌مندیات روی همین دستگاه میمونه. هشدار قیمت با ایمیلت روی سرور PingYou ثبت میشه تا وقتی قیمت به هدفت رسید خبرت کنیم.'}];
@@ -562,19 +562,71 @@ function buyLink(it){
   return b;
 }
 const AGGREGATOR_NAMES=['ترب','ایمالز','torob','emalls'];
+/* فروشگاه‌های اصلی شناخته‌شده، اسم و نشان تایید شده از دامنه رسمی‌شون میاد */
+const KNOWN_STORES={'digikala.com':'دیجی‌کالا','technolife.ir':'تکنولایف','mobit.ir':'مبیت','meghdadit.com':'مقداد آی‌تی','kalatik.com':'کالاتیک','topafzar.com':'تاپ‌افزار','mobile140.com':'موبایل ۱۴۰','basalam.com':'باسلام','snapp.shop':'اسنپ‌شاپ','okala.com':'اُکالا','khanomi.com':'خانومی','digistyle.com':'دیجی‌استایل','bamilo.com':'بامیلو','modiseh.com':'مدیسه','shixon.com':'شیکسون','afrangdigital.com':'افرنگ دیجیتال','exo.ir':'اگزو','lioncomputer.com':'لیون کامپیوتر','rayansaba.com':'رایان صبا','alldigitall.ir':'آل دیجیتال','digikala.business':'دیجی‌کالا'};
+function hostOf(u){try{return new URL(u).hostname.toLowerCase().replace(/^www\./,'');}catch(e){return '';}}
+function isAggregatorName(name){
+  const n=norm(name||'').replace(/[\s\u200c-]/g,'');
+  return !!n&&AGGREGATOR_NAMES.some(a=>n.includes(norm(a).replace(/[\s\u200c-]/g,'')));
+}
+function shopNameFrom(it,url){
+  const seller=(it&&typeof it.seller==='object'&&it.seller)||{};
+  const shopObj=(it&&typeof it.shop==='object'&&it.shop)||{};
+  const cands=[typeof it?.shop==='string'?it.shop:null,it?.shop_name,it?.shopName,it?.seller_name,
+    typeof it?.seller==='string'?it.seller:null,seller.title,seller.name,seller.shop_name,
+    shopObj.title,shopObj.name,it?.store_name,it?.store,it?.vendor_name,it?.shop_text];
+  for(const c of cands){
+    let name=String(c||'').replace(/\s+/g,' ').trim();
+    name=name.replace(/^خرید از\s+/,'').replace(/^(فروشگاه|فروشنده)[:：]\s*/,'').trim();
+    if(name&&name.length<=60&&!isAggregatorName(name)&&!/^(فروشگاه|فروشنده)( تاییدشده| تایید شده)?$/.test(name))return name;
+  }
+  const host=hostOf(url);
+  if(host){
+    for(const [domain,label] of Object.entries(KNOWN_STORES))if(host===domain||host.endsWith('.'+domain))return label;
+    const base=host.split('.').slice(0,-1).join('.');
+    if(base)return base;
+  }
+  return 'فروشنده آنلاین';
+}
+function serverVerified(it){
+  const seller=(it&&typeof it.seller==='object'&&it.seller)||{};
+  const vals=[it?.verified,it?.trusted,it?.is_verified,it?.isVerified,it?.shop_verified,
+    seller.verified,seller.trusted,seller.is_verified];
+  return vals.some(v=>v===true||v===1||v==='true'||v==='yes'||v==='تایید شده');
+}
+function isVerifiedStore(it){
+  if(!it)return false;
+  if(it.verified===true)return true;
+  const url=exactProductUrl(it.url||'');
+  if(url)return true; /* سایت رسمی خود فروشگاه یعنی فروشنده قابل شناسایی و تایید شده */
+  const host=hostOf(it.url||'');
+  if(host&&Object.keys(KNOWN_STORES).some(d=>host===d||host.endsWith('.'+d)))return true;
+  return false;
+}
+function shopLineEl(it,cls){
+  const wrap=document.createElement('span');wrap.className=cls||'shop-line';
+  const label=document.createElement('span');label.className='shop-label';label.textContent='فروشگاه: ';
+  const name=document.createElement('b');name.className='shop-name';name.textContent=it.shop||shopNameFrom(it,exactProductUrl(it.url||''));
+  wrap.append(label,name);
+  if(isVerifiedStore(it)){
+    const badge=document.createElement('span');badge.className='verified-badge';badge.textContent='✓ تایید شده';
+    badge.title='این فروشگاه سایت رسمی داره یا تایید شده';
+    wrap.appendChild(badge);
+  }
+  return wrap;
+}
 function cleanItem(it,source,sourceName){
   if(!it||!it.title||!num(it.price))return null;
   const url=exactProductUrl(it.url||'');
   const contacts=extractContacts(it,it.url||'');
-  let shop=String(it.shop||'فروشگاه تاییدشده').slice(0,80);
-  const shopNorm=norm(shop).replace(/[\s\u200c-]/g,'');
-  if(AGGREGATOR_NAMES.some(n=>shopNorm.includes(norm(n).replace(/[\s\u200c-]/g,''))))shop='فروشگاه تاییدشده';
+  const shop=shopNameFrom(it,url).slice(0,80);
+  const verified=serverVerified(it)||!!url;
   let title=String(it.title).slice(0,220);
   AGGREGATOR_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
     title,price:Math.round(num(it.price)),
     source,sourceName,
-    shop,
+    shop,verified,
     city:String(it.city||'').slice(0,40),
     image:safeUrl(it.image||''),
     url,contacts,specs:cleanSpecs(it.specs||it.specifications)
@@ -592,7 +644,7 @@ function torobItems(data,sourceName){
     return cleanItem({
       title,price:pick(it,['price','min_price','price_min','selling_price']),
       shop:pick(it,['shop','shop_name','shopName','seller_name','shop_text']),city,
-      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,specs:it.specs,
+      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:pick(it,['image_url','image','img_url']),
       url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):''
     },'s1',sourceName);
@@ -638,7 +690,7 @@ function digikalaItems(data,sourceName){
     return cleanItem({
       title:pick(it,['title_fa','title','name']),price,
       shop:pick(it,['shop','shop_name'])||variant.seller?.title,city:'',
-      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,specs:it.specs,
+      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:it.images?.main?.url?.[0]||pick(it,['image','image_url']),
       url:uri?(String(uri).startsWith('http')?String(uri):'https://www.digikala.com'+uri):''
     },'s2',sourceName);
@@ -659,7 +711,7 @@ function genericItems(data,source,sourceName){
     instagram:pick(it,['instagram','instagram_url']),
     phone:pick(it,['phone','mobile','tel']),
     contact:pick(it,['contact','seller_contact','shop_contact']),
-    contacts:it.contacts,seller:it.seller,
+    contacts:it.contacts,seller:it.seller,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
     specs:it.specs||it.specifications
   },source,sourceName)).filter(Boolean);
 }
@@ -731,9 +783,8 @@ $('#compareOpen').addEventListener('click',()=>{
   const rows=[
     ['محصول',items.map(i=>i.title)],
     ['قیمت',items.map(i=>faNum(i.price)+' تومان')],
-    ['فروشنده',items.map(i=>i.shop||'فروشگاه تاییدشده')],
-    ['شهر',items.map(i=>i.city||'—')],
-    ['منبع',items.map(i=>i.sourceName||'')]
+    ['فروشگاه',items.map(i=>(i.shop||shopNameFrom(i,i.url))+(isVerifiedStore(i)?' ✓ تایید شده':''))],
+    ['شهر',items.map(i=>i.city||'—')]
   ];
   const wrap=document.createElement('div');wrap.className='table-scroll';
   const table=document.createElement('table');table.className='compare-table';
@@ -853,7 +904,7 @@ function cardPlaceholder(){
 /* ===== صفحه موقت جزئیات محصول =====
    لینک موقت با هش ساخته میشه و داده محصول تو خود لینکه، سرور لازم نداره */
 function encodeProduct(it){
-  const data={t:it.title,p:it.price,s:it.shop||'',c:it.city||'',i:it.image||'',u:exactProductUrl(it.url||''),ct:it.contacts||{},sp:it.specs||null};
+  const data={t:it.title,p:it.price,s:it.shop||'',v:isVerifiedStore(it)?1:0,c:it.city||'',i:it.image||'',u:exactProductUrl(it.url||''),ct:it.contacts||{},sp:it.specs||null};
   const bytes=new TextEncoder().encode(JSON.stringify(data));
   let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
   return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -865,7 +916,7 @@ function decodeProduct(code){
     const bytes=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
     const d=JSON.parse(new TextDecoder().decode(bytes));
     if(!d||!d.t||!num(d.p))return null;
-    return cleanItem({title:d.t,price:d.p,shop:d.s,city:d.c,image:d.i,url:d.u,
+    return cleanItem({title:d.t,price:d.p,shop:d.s,verified:d.v===1,city:d.c,image:d.i,url:d.u,
       telegram:d.ct&&d.ct.telegram,whatsapp:d.ct&&d.ct.whatsapp,
       instagram:d.ct&&d.ct.instagram,phone:d.ct&&d.ct.phone,specs:d.sp},'detail','');
   }catch(e){return null;}
@@ -892,7 +943,8 @@ function openProductDetail(it,push=true){
   const info=document.createElement('div');info.className='detail-info';
   const h=document.createElement('h3');h.className='detail-title';h.textContent=it.title;
   const shopLine=document.createElement('p');shopLine.className='detail-shop';
-  shopLine.textContent='فروشنده: '+(it.shop||'فروشگاه تاییدشده')+(it.city?'، شهر: '+it.city:'');
+  shopLine.appendChild(shopLineEl(it,'shop-line detail-shop-line'));
+  if(it.city){const c=document.createElement('span');c.textContent='، شهر: '+it.city;shopLine.appendChild(c);}
   const price=document.createElement('div');price.className='detail-price';
   price.textContent=faNum(it.price)+' تومان';
   const note=document.createElement('p');note.className='detail-note';
@@ -993,10 +1045,7 @@ function productCard(it,rank,cheapest){
   titleBtn.addEventListener('click',()=>openProductDetail(it));
   h.appendChild(titleBtn);card.appendChild(h);
   const meta=document.createElement('div');meta.className='meta';
-  const verified=document.createElement('span');verified.className='verified';verified.textContent='✓ فروشنده تاییدشده';
-  const src=document.createElement('span');src.textContent=it.sourceName||'';
-  const shop=document.createElement('span');shop.textContent='فروشنده: '+(it.shop||'فروشگاه تاییدشده');
-  meta.append(verified,src,shop);
+  meta.appendChild(shopLineEl(it));
   if(it.city){const c=document.createElement('span');c.textContent='شهر: '+it.city;meta.appendChild(c);}
   card.appendChild(meta);
   const price=document.createElement('div');price.className='price';
@@ -1036,7 +1085,7 @@ function visibleItems(){
   const hideAcc=$('#hideAccessories').checked&&!isAccessory(currentQuery);
   const newOnly=$('#newOnly').checked;
   const items=allItems.filter(it=>
-    (src==='all'||it.source===src)&&
+    (src==='all'||it.shop===src)&&
     (!hideAcc||!relevance(it.title,currentQuery).accessory)&&
     (!newOnly||!USED.some(u=>norm(it.title).includes(norm(u))))
   );
@@ -1050,8 +1099,8 @@ function renderResults(scroll=true){
   const items=visibleItems();
   $('#resultsSection').hidden=false;
   $('#resultsTitle').textContent='قیمتای «'+currentQuery+'»';
-  const sources=[...new Set(allItems.map(i=>i.sourceName))].join(' و ');
-  $('#resultsMeta').textContent=faNum(items.length)+' نتیجه از '+sources+'، اول خود محصول و مرتبط‌ترینا، بعد '+(sortAsc?'ارزون‌ترین':'گرون‌ترین');
+  const shopCount=new Set(items.map(i=>i.shop)).size;
+  $('#resultsMeta').textContent=faNum(items.length)+' نتیجه از '+faNum(shopCount)+' فروشگاه، اول خود محصول و مرتبط‌ترینا، بعد '+(sortAsc?'ارزون‌ترین':'گرون‌ترین');
   /* خلاصه قیمت از خود محصول حساب میشه، نه وسایل جانبی */
   const tier0=/\d/.test(currentQuery)?items.filter(i=>!i._accessory&&i._tier===0):[];
   const exactItems=tier0.length?tier0:items.filter(i=>!i._accessory&&i._tier<=1);
@@ -1083,9 +1132,9 @@ $('#sortBtn').addEventListener('click',()=>{
 });
 function rebuildSourceFilter(){
   const sel=$('#sourceFilter');const current=sel.value;
-  const seen=new Map();allItems.forEach(i=>seen.set(i.source,i.sourceName));
+  const seen=new Map();allItems.forEach(i=>{if(i.shop)seen.set(i.shop,i.shop);});
   sel.replaceChildren();
-  const all=document.createElement('option');all.value='all';all.textContent='همه منابع';sel.appendChild(all);
+  const all=document.createElement('option');all.value='all';all.textContent='همه فروشگاها';sel.appendChild(all);
   seen.forEach((name,value)=>{
     const o=document.createElement('option');o.value=value;o.textContent=name;sel.appendChild(o);
   });
