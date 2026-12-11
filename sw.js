@@ -1,10 +1,10 @@
 'use strict';
 /* سرویس‌ورکر PingYou: کش پوسته سایت برای باز شدن سریع و آفلاین.
    قیمت‌ها و داده زنده هرگز کش نمی‌شوند. */
-const CACHE='pingyou-v3';
+const CACHE='pingyou-v4';
 const SHELL=['./','index.html','styles.css','app.js','theme-init.js','manifest.webmanifest','privacy.html','terms.html','assets/logo-mark.png','assets/logo-full.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','favicon.png'];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
