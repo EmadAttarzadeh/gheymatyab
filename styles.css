@@ -83,6 +83,9 @@ h1 .accent::after{content:"";position:absolute;right:0;left:0;bottom:4px;height:
 .chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 17px;font-size:14px;transition:all .15s;min-height:38px}
 .chip:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px)}
 .text-btn{background:none;border:none;color:var(--brand);font-size:13px;font-weight:700;padding:5px 9px}
+.install-hero{margin:22px 0 0;text-align:center}
+.install-hero .pill-btn{font-size:16px;padding:12px 26px;box-shadow:0 8px 24px rgb(0 0 0/.14)}
+.install-hint{color:var(--muted);font-size:14px;max-width:520px;margin:18px auto 0;text-align:center;line-height:1.9}
 .trust{list-style:none;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;padding:0;margin:30px 0 0;color:var(--muted);font-size:14px}
 .trust li::before{content:"✓ ";color:var(--brand);font-weight:900}
 
@@ -214,6 +217,7 @@ footer p{margin:0 0 4px}
 
 @media (max-width:900px){.main-nav{display:none}}
 @media (max-width:640px){
+  #installBtn{display:none}
   .search-box{flex-direction:column}
   .search-btn{width:100%}
   #q{height:58px}
