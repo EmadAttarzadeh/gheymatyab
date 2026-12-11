@@ -90,12 +90,21 @@ h1 .accent::after{content:"";position:absolute;right:0;left:0;bottom:4px;height:
 .trust li::before{content:"✓ ";color:var(--brand);font-weight:900}
 
 /* categories + deals */
-.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
-.cat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 12px;text-align:center;transition:transform .15s,border-color .15s;color:var(--text)}
-.cat:hover{transform:translateY(-3px);border-color:var(--brand)}
-.cat .ic{font-size:30px;display:block;margin-bottom:6px}
-.cat b{display:block;font-size:15px}
-.cat small{color:var(--muted);font-size:12px}
+.categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-items:start}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.cat-card:hover,.cat-card.open{border-color:var(--cat,var(--brand));box-shadow:var(--shadow-sm)}
+.cat{width:100%;display:flex;align-items:center;gap:12px;background:none;border:none;padding:16px;text-align:right;color:var(--text);cursor:pointer}
+.cat .ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--cat,var(--brand)),color-mix(in srgb,var(--cat,var(--brand)) 62%,#000))}
+.cat .ic svg{width:28px;height:28px}
+.cat-text{flex:1;min-width:0}
+.cat b{display:block;font-size:16px}
+.cat small{color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+.cat-arrow{flex:none;color:var(--cat,var(--brand));font-size:20px;font-weight:900;transition:transform .2s}
+.cat-card.open .cat-arrow{transform:rotate(180deg)}
+.cat-subs{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}
+.sub-chip{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;transition:border-color .15s,background .15s}
+.sub-chip:hover{border-color:var(--cat,var(--brand));background:color-mix(in srgb,var(--cat,var(--brand)) 10%,var(--surface))}
+.sub-chip.all{background:var(--cat,var(--brand));border-color:var(--cat,var(--brand));color:#fff;font-weight:800}
 .deal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .deal{position:relative;text-align:right;background:linear-gradient(150deg,var(--surface),var(--accent-soft));border:1px solid var(--border);border-radius:var(--radius);padding:20px;color:var(--text);transition:transform .15s,border-color .15s}
 .deal:hover{transform:translateY(-3px);border-color:var(--accent)}
