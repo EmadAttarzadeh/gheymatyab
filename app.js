@@ -792,7 +792,7 @@ function genericItems(data,source,sourceName){
   },source,sourceName)).filter(Boolean);
 }
 /* سرور واسط: پاسخ {sources:{...}} با کلیدهای داخلی، برچسب نمایشی همیشه عمومی هست */
-async function searchViaApi(q){
+async function searchViaApi(q,retried){
   const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q),20000);
   const sources=data?.sources||{};
   const items=[];
@@ -817,6 +817,13 @@ async function searchViaApi(q){
   if(!items.length&&data?.digikala)items.push(...digikalaItems(data.digikala,SOURCE_LABELS[1]));
   const cacheKey='pingyou-lastgood:'+norm(q);
   if(items.length){try{store.set(cacheKey,{at:Date.now(),items:items.slice(0,60)});}catch(e){}}
+  else if(!retried){
+    /* منبع زنده گاهی خالی برمیگرده. یک بار خودکار دوباره و با مترادف رایج */
+    const alt=q.replace('ظرف غذا','کاسه غذا').replace('ظرف غذای','کاسه غذای');
+    const again=await searchViaApi(alt!==q?alt:q,true).catch(()=>[]);
+    if(again.length)return again;
+    const cached=store.get(cacheKey,null);if(cached?.items?.length)return cached.items;
+  }
   else{const cached=store.get(cacheKey,null);if(cached?.items?.length)return cached.items;}
   return items;
 }
