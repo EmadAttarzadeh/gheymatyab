@@ -435,6 +435,8 @@ function isAccessory(title){
   if(!hasAcc)return false;
   /* خود محصوله و فقط توی توضیحش از بند یا قاب گفته، مثلا ساعت هوشمند با بند سیلیکونی */
   const startsProduct=PRODUCT_TYPES.some(p=>t.startsWith(norm(p)));
+  const STRONG=['قاب','کاور','گلس','محافظ صفحه','هولدر','کیف','برچسب','استیکر','قطعه یدکی','لوازم جانبی'];
+  if(STRONG.some(x=>t.includes(norm(x))))return true;
   if(startsProduct&&!t.includes('مناسب برای')&&!t.includes('مناسب جهت'))return false;
   /* وسیله جانبی اول عنوان اومده، مثلا بند سیلیکونی ساعت یا قاب گوشی */
   if(ACCESSORY.some(a=>head.includes(norm(a))))return true;
@@ -608,7 +610,7 @@ function shopNameFrom(it,url){
     shopObj.title,shopObj.name,it?.store_name,it?.store,it?.vendor_name,it?.shop_text];
   for(const c of cands){
     let name=decodeText(c);
-    name=name.replace(/^خرید از\s+/,'').replace(/^(فروشگاه|فروشنده)[:：]\s*/,'').trim();
+    name=name.replace(/^(خرید از|در)\s+/,'').replace(/^(فروشگاه|فروشنده)[:：]\s*/,'').trim();
     if(name&&name.length<=60&&!isAggregatorName(name)&&!/^(فروشگاه|فروشنده)( تاییدشده| تایید شده)?$/.test(name))return name;
   }
   const host=hostOf(url);
@@ -629,7 +631,6 @@ function isVerifiedStore(it){
   if(!it)return false;
   if(it.verified===true)return true;
   const url=exactProductUrl(it.url||'');
-  if(url)return true; /* سایت رسمی خود فروشگاه یعنی فروشنده قابل شناسایی و تایید شده */
   const host=hostOf(it.url||'');
   if(host&&Object.keys(KNOWN_STORES).some(d=>host===d||host.endsWith('.'+d)))return true;
   return false;
@@ -651,7 +652,9 @@ function cleanItem(it,source,sourceName){
   const url=exactProductUrl(it.url||'');
   const contacts=extractContacts(it,it.url||'');
   const shop=shopNameFrom(it,url).slice(0,80);
-  const verified=serverVerified(it)||!!url;
+  const verified=serverVerified(it)||Object.keys(KNOWN_STORES).some(d=>{const h=hostOf(url);return h===d||h.endsWith('.'+d);});
+  const hasContact=Object.keys(contacts).length>0;
+  if(shop==='فروشنده آنلاین'&&!url&&!hasContact)return null; /* قیمت بدون فروشنده و لینک یا تماس نشون داده نمیشه */
   let title=decodeText(it.title).slice(0,220);
   AGGREGATOR_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
@@ -716,7 +719,7 @@ function digikalaItems(data,sourceName){
   return arr.map(it=>{
     const variant=it.default_variant||{};
     let price=num(variant.price?.selling_price??pick(it,['price','selling_price','min_price']));
-    if(price&&price>5000000)price=Math.round(price/10);
+    if(price&&variant.price?.selling_price)price=Math.round(price/10); /* قیمت واریانت ریالیه */
     const uri=it.url?.uri||pick(it,['url','link']);
     return cleanItem({
       title:pick(it,['title_fa','title','name']),price,
@@ -880,11 +883,22 @@ function normalizeSpecs(data){
   });
   return out;
 }
+const SPEC_CATS=[['مانیتور','monitor'],['تلویزیون','tv','television'],['تبلت','tablet','ipad'],['گوشی','موبایل','phone','iphone','galaxy'],['لپ‌تاپ','لپ تاپ','laptop','macbook'],['ساعت','watch'],['هدفون','headphone','airpods'],['یخچال','refrigerator'],['لباسشویی','washing']];
+function specsRelevant(title,specs){
+  const t=norm(title), vals=norm(Object.values(specs).join(' '));
+  for(const cat of SPEC_CATS){
+    const inTitle=cat.some(c=>t.includes(norm(c)));
+    const inSpecs=cat.some(c=>vals.includes(norm(c)));
+    if(inSpecs&&!inTitle)return false; /* مشخصات دسته دیگه روی این محصول نمیاد */
+  }
+  if(/مانیتور|تلویزیون|monitor/.test(t)&&specs['باتری'])return false;
+  return true;
+}
 async function fetchSpecs(it){
   try{
     const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/specs?q='+encodeURIComponent(it.title),15000);
     const specs=normalizeSpecs(data);
-    if(Object.keys(specs).length)return{specs,fromTitle:false};
+    if(Object.keys(specs).length&&specsRelevant(it.title,specs))return{specs,fromTitle:false};
   }catch(e){}
   return{specs:specsFromTitle(it.title),fromTitle:true};
 }
@@ -949,7 +963,7 @@ function decodeProduct(code){
     if(!d||!d.t||!num(d.p))return null;
     return cleanItem({title:d.t,price:d.p,shop:d.s,verified:d.v===1,city:d.c,image:d.i,url:d.u,
       telegram:d.ct&&d.ct.telegram,whatsapp:d.ct&&d.ct.whatsapp,
-      instagram:d.ct&&d.ct.instagram,phone:d.ct&&d.ct.phone,specs:d.sp},'detail','');
+      instagram:d.ct&&d.ct.instagram,phone:d.ct&&d.ct.phone,contact:d.ct&&d.ct.map,address:d.ct&&d.ct.address,specs:d.sp},'detail','');
   }catch(e){return null;}
 }
 function contactBtn(label,href,cls){
@@ -1106,13 +1120,7 @@ $('#favBtn').addEventListener('click',()=>$('#favorites').scrollIntoView({behavi
 
 /* ===== نتیجه‌ها ===== */
 let allItems=[],currentQuery='',sortAsc=true;
-function directLinks(q){
-  const e=encodeURIComponent(q);
-  return [
-    ['جستجو تو فروشگاه اصلی','https://www.digikala.com/search/?q='+e],
-    ['جستجوی جایگزین','https://www.google.com/search?tbm=shop&q='+e]
-  ];
-}
+function directLinks(q){return[];} /* لینک صفحه جستجو به جای محصول نمیاد */
 function visibleItems(){
   const src=$('#sourceFilter').value;
   const hideAcc=$('#hideAccessories').checked&&!isAccessory(currentQuery);
@@ -1245,7 +1253,7 @@ async function doSearch(raw){
   status.hidden=true;
   if(allItems.length){
     rebuildSourceFilter();
-    recordHistory(q,Math.min(...allItems.map(i=>i.price)));
+    recordHistory(q,Math.min(...allItems.filter(i=>!relevance(i.title,q).accessory).map(i=>i.price).concat(allItems.map(i=>i.price))));
     renderResults();
   }else{
     const fb=$('#fallback');fb.hidden=false;
