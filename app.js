@@ -27,6 +27,8 @@ const LOCAL_SUGGEST=[...DEFAULT_POPULAR,
  'ساعت هوشمند اپل واچ','دسته بازی','کنسول بازی ایکس باکس','مانیتور گیمینگ','کیبورد مکانیکی','ماوس گیمینگ',
  'هارد اکسترنال','فلش مموری','پاوربانک','شارژر سریع','دوربین عکاسی','پرینتر','تبلت سامسونگ','آیپد',
  'دوچرخه','کفش رانینگ','عطر مردانه','عطر زنانه','کرم ضد آفتاب','ریش تراش','سشوار','اتوی مو'];
+const EN_SUGGEST=['samsung galaxy a55','samsung galaxy a35','samsung galaxy s24 ultra','samsung galaxy s25 ultra','samsung tv','samsung watch','samsung tablet','iphone 16 pro max','iphone 16','iphone 15','iphone 13','ipad pro','ipad air','airpods pro 2','airpods max','apple watch','macbook air','macbook pro','xiaomi redmi note 13','xiaomi poco x7','poco x7 pro','poco f6','redmi note 14','laptop asus','laptop lenovo','laptop hp','laptop dell','laptop gaming','lenovo legion','asus rog','asus vivobook','hp pavilion','dell monitor','lg tv','lg oled tv','sony tv','sony headphones','playstation 5','ps5 controller','xbox series x','nintendo switch','smart watch','smart tv','wireless headphones','bluetooth speaker','gaming monitor','mechanical keyboard','gaming mouse','power bank','fast charger','external hard drive','flash memory','camera canon','camera sony','printer hp','tablet samsung','monitor dell','monitor samsung','refrigerator samsung','washing machine lg','air conditioner','vacuum cleaner','coffee maker','electric kettle','hair dryer','electric shaver','perfume men','perfume women','running shoes','nike shoes','adidas shoes','backpack','sunglasses','smartphone samsung','smartphone xiaomi','honor phone','huawei phone','nokia phone','realme phone','oneplus phone','google pixel','pixel 9 pro','galaxy buds','galaxy watch','redmi watch','mi band','dji drone','gopro camera','logitech mouse','razer keyboard','steelseries headset','jbl speaker','bose headphones','beats headphones','marshall speaker','philips air fryer','nespresso coffee','dyson vacuum','bosch washing machine','snowa tv','tcl tv','hisense tv','xiaomi tv','apple tv','chromecast','router tp-link','modem','ssd samsung','graphics card','rtx 4060','rtx 4070','cpu intel','ryzen 7','motherboard asus','ram ddr5'];
+LOCAL_SUGGEST.push(...EN_SUGGEST);
 let popular=[...DEFAULT_POPULAR];
 
 /* ===== داده‌های پیش‌فرض بخش‌ها (اگه فایل محتوا نیاید) ===== */
@@ -348,7 +350,7 @@ function renderSuggestions(items,q,sourceLabel){
   list.replaceChildren(...suggestions.map((text,i)=>{
     const li=document.createElement('li');
     li.id='sug-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');
-    li.innerHTML=boldSuffix(text,q);
+    li.dir=/[a-z]/i.test(text)?'ltr':'rtl';li.style.textAlign=/[a-z]/i.test(text)?'left':'right';li.innerHTML='<span>'+boldSuffix(text,q)+'</span>';
     li.addEventListener('mousedown',e=>{e.preventDefault();pickSuggestion(text);});
     li.addEventListener('mouseenter',()=>setActive(i));
     return li;
@@ -373,7 +375,7 @@ function googleSuggest(q){
     function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
     window[cb]=data=>{cleanup();resolve(Array.isArray(data)&&Array.isArray(data[1])?data[1].filter(x=>typeof x==='string'):[]);};
     script.onerror=()=>{cleanup();reject(new Error('network'));};
-    script.src='https://suggestqueries.google.com/complete/search?client=chrome&hl=fa&q='+encodeURIComponent(q)+'&callback='+cb;
+    script.src='https://suggestqueries.google.com/complete/search?client=chrome&hl='+(/[a-z]/i.test(q)?'en':'fa')+'&q='+encodeURIComponent(q)+'&callback='+cb;
     document.head.appendChild(script);
   });
 }
@@ -381,15 +383,17 @@ async function updateSuggestions(){
   const q=input.value.trim();
   $('#clearBtn').hidden=!input.value;
   if(!q){renderSuggestions(popular.slice(0,8),'','پیشنهادای محبوب');return;}
-  renderSuggestions(localSuggestions(q),q,'پیشنهادای محبوب');
+  const local=localSuggestions(q);
+  renderSuggestions(local,q,'پیشنهادای محبوب');
   const seq=++suggestSeq;
   try{
     const live=await googleSuggest(q);
     if(seq!==suggestSeq||norm(input.value)!==norm(q))return;
-    if(live.length)renderSuggestions(live,q,'پرجستجوترین عبارتای کاربرا');
+    const merged=[...local,...live.filter(x=>!local.some(y=>norm(y)===norm(x)))];
+    if(merged.length)renderSuggestions(merged,q,'پیشنهادای زنده');
   }catch(e){/* پیشنهاد محلی میمونه */}
 }
-input.addEventListener('input',()=>{clearTimeout(debounceTimer);debounceTimer=setTimeout(updateSuggestions,140);});
+input.addEventListener('input',()=>{clearTimeout(debounceTimer);debounceTimer=setTimeout(updateSuggestions,80);});
 input.addEventListener('focus',updateSuggestions);
 document.addEventListener('click',e=>{if(!e.target.closest('.combo'))closeSuggestions();});
 $('#clearBtn').addEventListener('click',()=>{input.value='';input.focus();updateSuggestions();});
