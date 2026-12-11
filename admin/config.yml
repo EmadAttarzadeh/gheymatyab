@@ -15,7 +15,7 @@ backend:
 # PingYou پینگ‌یو
 site_url: https://pingyou.ir
 display_url: https://pingyou.ir
-logo_url: https://pingyou.ir/favicon.svg
+logo_url: https://pingyou.ir/assets/logo-mark.png
 media_folder: assets/uploads
 public_folder: /assets/uploads
 locale: fa
