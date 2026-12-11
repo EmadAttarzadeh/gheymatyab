@@ -30,11 +30,11 @@
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="در حال بارگذاری پنل مدیریت">
+<div id="splash" role="status" aria-label="داره بارگذاری میشه پنل مدیریت">
   <div>
     <img class="logo" src="../assets/logo-mark.png" alt="">
     <h1 dir="ltr">Ping<em>You</em></h1>
-    <p>پنل مدیریت پینگ‌یو، pingyou.ir در حال آماده شدن...</p>
+    <p>پنل مدیریت پینگ‌یو، pingyou.ir داره آماده میشه...</p>
     <div class="bar" aria-hidden="true"><i></i></div>
   </div>
 </div>
@@ -93,7 +93,7 @@
             h('p',{className:'py-muted'},d.get('note')||'')
           ));
         });}
-        return h('div',null,h('h1',null,'پیشنهادهای ویژه'),items);
+        return h('div',null,h('h1',null,'پیشنهادای ویژه'),items);
       }
     });
     CMS.registerPreviewTemplate('deals',DealsPreview);
