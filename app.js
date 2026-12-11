@@ -280,6 +280,17 @@ async function fetchJSON(url,ms=12000){
     return await r.json();
   }finally{clearTimeout(t);}
 }
+function exactProductUrl(u){
+  const url=safeUrl(u||'');if(!url)return'';
+  if(/\/search|search\?|skey|tbm=shop|\/shop\?|[?&]q=|\/s\?query=/.test(url))return'';
+  return url;
+}
+function buyLink(it){
+  const url=exactProductUrl(it.url||'');
+  if(!url){const sp=document.createElement('span');sp.className='buy buy-disabled';sp.textContent='لینک خرید ندارد';sp.setAttribute('aria-disabled','true');return sp;}
+  const a=document.createElement('a');a.className='buy';a.textContent='مشاهده و خرید';
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer nofollow';return a;
+}
 function cleanItem(it,source,sourceName){
   if(!it||!it.title||!num(it.price))return null;
   let shop=String(it.shop||'فروشگاه تاییدشده').slice(0,80);
@@ -292,7 +303,7 @@ function cleanItem(it,source,sourceName){
     shop,
     city:String(it.city||'').slice(0,40),
     image:safeUrl(it.image||''),
-    url:safeUrl(it.url||'')||'#'
+    url:exactProductUrl(it.url||'')
   };
 }
 function torobItems(data,sourceName){
@@ -334,7 +345,7 @@ function htmlItems(data,source,sourceName){
       const seller=next.replace(/^خرید\s*‌?از\s*/,'').trim();
       if(seller&&seller.length<=40)shop=seller;
     }
-    const item=cleanItem({title,price:Number(priceLine),shop,city:'',image:'',url:data.url||''},source,sourceName);
+    const item=cleanItem({title,price:Number(priceLine),shop,city:'',image:'',url:''},source,sourceName);
     if(item)items.push(item);
     if(items.length>=30)break;
   }
@@ -423,7 +434,9 @@ function renderCompareTray(){
   $('#compareTray').hidden=!listCmp.length;
   $('#compareInfo').textContent=faNum(listCmp.length)+' محصول برای مقایسه انتخاب شده';
 }
-$('#compareClear').addEventListener('click',()=>{store.set(COMPARE_KEY,[]);renderCompareTray();renderResults(false);});
+const clearCompare=()=>{store.set(COMPARE_KEY,[]);renderCompareTray();renderResults(false);};
+$('#compareClear').addEventListener('click',clearCompare);
+$('#compareClose').addEventListener('click',clearCompare);
 $('#compareOpen').addEventListener('click',()=>{
   const items=getCompare();if(!items.length)return;
   const min=Math.min(...items.map(i=>i.price));
@@ -450,8 +463,7 @@ $('#compareOpen').addEventListener('click',()=>{
   const th=document.createElement('th');th.textContent='خرید';tr.appendChild(th);
   items.forEach(i=>{
     const td=document.createElement('td');
-    const a=document.createElement('a');a.textContent='مشاهده و خرید';a.href=safeUrl(i.url)||'#';
-    a.target='_blank';a.rel='noopener noreferrer nofollow';td.appendChild(a);tr.appendChild(td);
+    td.appendChild(buyLink(i));tr.appendChild(td);
   });
   table.appendChild(tr);wrap.appendChild(table);
   $('#modalBody').replaceChildren(wrap);
@@ -490,9 +502,7 @@ function productCard(it,rank,cheapest){
   price.textContent=faNum(it.price)+' ';
   const small=document.createElement('small');small.textContent='تومان';price.appendChild(small);
   card.appendChild(price);
-  const buy=document.createElement('a');buy.className='buy';buy.textContent='مشاهده و خرید';
-  buy.href=safeUrl(it.url)||'#';buy.target='_blank';buy.rel='noopener noreferrer nofollow';
-  card.appendChild(buy);
+  card.appendChild(buyLink(it));
   return card;
 }
 function renderFavs(){
@@ -709,7 +719,7 @@ if('serviceWorker' in navigator){
 }
 (function privacyNotice(){
   if(store.get('gheymatyab-privacy-ok',false))return;
-  const bar=document.createElement('div');bar.className='compare-tray';bar.style.zIndex='96';
+  const bar=document.createElement('div');bar.className='compare-tray privacy-bar';
   const text=document.createElement('span');
   text.textContent='علاقه‌مندی و جستجوهایت فقط روی همین دستگاه ذخیره می‌شود.';
   const ok=document.createElement('button');ok.type='button';ok.className='search-btn small';ok.textContent='فهمیدم';
