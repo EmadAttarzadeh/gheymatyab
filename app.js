@@ -13,7 +13,7 @@ const input=$('#q'),form=$('#searchForm'),box=$('#suggestBox'),list=$('#suggestL
 const faNum=n=>Number(n).toLocaleString('fa-IR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim().toLowerCase();
-const safeUrl=u=>{try{const x=new URL(String(u),location.href);return ['http:','https:'].includes(x.protocol)?x.href:'';}catch(e){return '';}};
+const safeUrl=u=>{if(!u||!String(u).trim())return '';try{const x=new URL(String(u),location.href);return ['http:','https:'].includes(x.protocol)?x.href:'';}catch(e){return '';}};
 const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -405,7 +405,14 @@ function isAccessory(title){
 }
 const USED=['کارکرده','دست دوم','دست‌دوم','استوک'];
 const SOURCE_LABELS=['منبع اول','منبع دوم','منبع سوم','منبع چهارم','منبع پنجم','منبع ششم'];
-function num(v){const n=Number(String(v??'').replace(/[^0-9.]/g,''));return Number.isFinite(n)&&n>0?n:null;}
+function num(v){
+  const s=String(v??'')
+    .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[,٬\s ]/g,'');
+  const n=Number(s.replace(/[^0-9.]/g,''));
+  return Number.isFinite(n)&&n>0?n:null;
+}
 function pick(obj,keys){for(const k of keys){if(obj&&obj[k]!=null&&obj[k]!=='')return obj[k];}return null;}
 async function fetchJSON(url,ms=12000){
   const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms);
@@ -509,12 +516,12 @@ function genericItems(data,source,sourceName){
   const arr=Array.isArray(data)?data:(data?.items||data?.results||data?.products||[]);
   if(!Array.isArray(arr))return[];
   return arr.map(it=>cleanItem({
-    title:pick(it,['title','name','title_fa']),
-    price:pick(it,['price','min_price','selling_price']),
-    shop:pick(it,['shop','shop_name','seller','seller_name']),
+    title:String(pick(it,['title','name','title_fa'])||'').replace(/ /g,' ').replace(/\s+/g,' ').trim(),
+    price:pick(it,['price','min_price','selling_price','price_text']),
+    shop:pick(it,['shop','shop_name','seller','seller_name','shop_text']),
     city:pick(it,['city','shop_city']),
-    image:pick(it,['image','image_url','img_url']),
-    url:pick(it,['url','link','absolute_url'])
+    image:pick(it,['image','image_url','img_url','thumbnail']),
+    url:pick(it,['url','link','absolute_url','web_client_absolute_url'])
   },source,sourceName)).filter(Boolean);
 }
 /* سرور واسط: پاسخ {sources:{...}} با کلیدهای داخلی، برچسب نمایشی همیشه عمومی هست */
@@ -525,10 +532,14 @@ async function searchViaApi(q){
   Object.keys(sources).forEach((key,i)=>{
     const payload=sources[key];if(!payload)return;
     const label=SOURCE_LABELS[i]||('منبع '+(i+1));
-    if(key==='torob')items.push(...torobItems(payload,label));
+    if(key==='torob'){
+      const tb=torobItems(payload,label);
+      items.push(...(tb.length?tb:genericItems(payload,'s'+(i+1),label)));
+    }
     else if(key==='digikala'){
       const dk=digikalaItems(payload,label);
-      items.push(...(dk.length?dk:htmlItems(payload,'s'+(i+1),label)));
+      const gen=genericItems(payload,'s'+(i+1),label);
+      items.push(...(dk.length?dk:gen.length?gen:htmlItems(payload,'s'+(i+1),label)));
     }
     else{
       const generic=genericItems(payload,'s'+(i+1),label);
@@ -694,6 +705,11 @@ async function renderSpecsTab(container,items){
   wrap.appendChild(table);container.appendChild(wrap);
 }
 
+function cardPlaceholder(){
+  const d=document.createElement('div');d.className='card-placeholder';d.setAttribute('aria-hidden','true');
+  d.innerHTML='<svg viewBox="0 0 64 64" width="72" height="72" fill="none"><path d="M32 58S12 40 12 25a20 20 0 1 1 40 0c0 15-20 33-20 33Z" fill="currentColor" opacity=".16"/><circle cx="32" cy="25" r="8" fill="currentColor"/><path d="M44 8a18 18 0 0 1 12 12M48 3a24 24 0 0 1 13 17" stroke="#e08a1e" stroke-width="4" stroke-linecap="round"/></svg>';
+  return d;
+}
 function productCard(it,rank,cheapest){
   const card=document.createElement('article');
   card.className='card'+(cheapest?' cheapest':'');
@@ -713,8 +729,8 @@ function productCard(it,rank,cheapest){
   if(cheapest){const b=document.createElement('span');b.className='badge';b.textContent='ارزون‌ترین قیمت';card.appendChild(b);}
   if(it.image){
     const im=document.createElement('img');im.loading='lazy';im.alt='';im.src=it.image;
-    im.addEventListener('error',()=>im.remove());card.appendChild(im);
-  }
+    im.addEventListener('error',()=>{im.replaceWith(cardPlaceholder());});card.appendChild(im);
+  }else card.appendChild(cardPlaceholder());
   const h=document.createElement('h3');h.textContent=it.title;card.appendChild(h);
   const meta=document.createElement('div');meta.className='meta';
   const verified=document.createElement('span');verified.className='verified';verified.textContent='✓ فروشنده تاییدشده';
