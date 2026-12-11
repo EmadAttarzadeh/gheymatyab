@@ -1,7 +1,7 @@
 'use strict';
 /* ===== تنظیمات اتصال به سرور واسط قیمت =====
    وقتی آدرس سرور واسط آماده شد فقط همین یک خط را پر کن.
-   مثال: const API_BASE='https://gheymatyab-api.example.workers.dev';
+   مثال: const API_BASE='https://pingyou-api.example.workers.dev';
    خالی باشد یعنی تلاش مستقیم از مرورگر و در صورت خطا نمایش لینک جایگزین. */
 const API_BASE='https://gheymatyab-api.freemasonry.workers.dev';
 const SITE_URL='https://pingyou.ir/';
@@ -150,7 +150,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 $('#themeBtn').addEventListener('click',()=>{
   const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
   document.documentElement.dataset.theme=next;
-  try{localStorage.setItem('gheymatyab-theme',next);}catch(e){}
+  try{localStorage.setItem('pingyou-theme',next);}catch(e){}
 });
 let toastTimer;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2800);}
@@ -175,7 +175,7 @@ $('#shareCopy').addEventListener('click',()=>copyText(SITE_URL,'لینک سای�
 })();
 
 /* ===== جستجوهای اخیر و پرطرفدار ===== */
-const RECENT_KEY='gheymatyab-recent';
+const RECENT_KEY='pingyou-recent';
 const getRecent=()=>store.get(RECENT_KEY,[]);
 function saveRecent(q){
   store.set(RECENT_KEY,[q,...getRecent().filter(x=>norm(x)!==norm(q))].slice(0,8));
@@ -232,7 +232,7 @@ function closeSuggestions(){box.hidden=true;input.setAttribute('aria-expanded','
 function pickSuggestion(text){input.value=text;closeSuggestions();doSearch(text);}
 function googleSuggest(q){
   return new Promise((resolve,reject)=>{
-    const cb='__gheymatyabSuggest'+(++suggestSeq)+'_'+Date.now();
+    const cb='__pingyouSuggest'+(++suggestSeq)+'_'+Date.now();
     const script=document.createElement('script');
     const timer=setTimeout(()=>{cleanup();reject(new Error('timeout'));},3500);
     function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
@@ -411,7 +411,7 @@ async function searchDirect(q){
 }
 
 /* ===== علاقه‌مندی و مقایسه ===== */
-const FAV_KEY='gheymatyab-favorites',COMPARE_KEY='gheymatyab-compare';
+const FAV_KEY='pingyou-favorites',COMPARE_KEY='pingyou-compare';
 const itemKey=it=>norm(it.title)+'|'+it.price;
 const getFavs=()=>store.get(FAV_KEY,[]);
 const getCompare=()=>store.get(COMPARE_KEY,[]);
@@ -667,7 +667,7 @@ function rebuildSourceFilter(){
 }
 
 /* ===== روند قیمت از جستجوهای ذخیره‌شده ===== */
-const HISTORY_KEY='gheymatyab-price-history';
+const HISTORY_KEY='pingyou-price-history';
 function recordHistory(q,minPrice){
   const hist=store.get(HISTORY_KEY,{});
   const arr=Array.isArray(hist[norm(q)])?hist[norm(q)]:[];
@@ -750,7 +750,7 @@ async function doSearch(raw){
 form.addEventListener('submit',e=>{e.preventDefault();doSearch(input.value);});
 
 /* ===== هشدار قیمت و خبرنامه (با تله اسپم) ===== */
-const ALERT_KEY='gheymatyab-alerts';
+const ALERT_KEY='pingyou-alerts';
 function renderAlerts(){
   const alerts=store.get(ALERT_KEY,[]);
   $('#alertList').replaceChildren(...alerts.map((a,i)=>{
@@ -785,7 +785,7 @@ $('#newsletterForm').addEventListener('submit',e=>{
   if(e.target.querySelector('[name="website"]')?.value)return;
   const email=$('#newsletterEmail').value.trim().slice(0,120);
   if(!email)return;
-  store.set('gheymatyab-newsletter',email);
+  store.set('pingyou-newsletter',email);
   e.target.reset();
   toast('ایمیلت روی همین دستگاه ذخیره شد. خبرنامه که راه افتاد خبرت می‌کنیم');
 });
@@ -805,12 +805,12 @@ if('serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 (function privacyNotice(){
-  if(store.get('gheymatyab-privacy-ok',false))return;
+  if(store.get('pingyou-privacy-ok',false))return;
   const bar=document.createElement('div');bar.className='compare-tray privacy-bar';
   const text=document.createElement('span');
   text.textContent='علاقه‌مندی و جستجوهایت فقط روی همین دستگاه ذخیره می‌شود.';
   const ok=document.createElement('button');ok.type='button';ok.className='search-btn small';ok.textContent='فهمیدم';
-  ok.addEventListener('click',()=>{store.set('gheymatyab-privacy-ok',true);bar.remove();});
+  ok.addEventListener('click',()=>{store.set('pingyou-privacy-ok',true);bar.remove();});
   bar.append(text,ok);document.body.appendChild(bar);
 })();
 if(ANALYTICS_SRC){
