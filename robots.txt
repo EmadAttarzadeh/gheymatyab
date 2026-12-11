@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /control-mg068x49urk0/
 Disallow: /admin/
 
 Sitemap: https://pingyou.ir/sitemap.xml
