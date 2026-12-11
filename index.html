@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://suggestqueries.google.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self' mailto:">
-<meta name="robots" content="index, follow">
+<link rel="alternate" hreflang="fa" href="https://pingyou.ir/">
+<link rel="alternate" hreflang="x-default" href="https://pingyou.ir/">
+<meta name="author" content="PingYou">
+<meta name="keywords" content="مقایسه قیمت, ارزون‌ترین قیمت, خرید آنلاین, پینگ‌یو, PingYou">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
 <title>PingYou | پینگ‌یو، قیمت رو پینگ کن</title>
 <meta name="description" content="پینگ‌یو (PingYou) قیمت محصول رو تو فروشگاهای آنلاین مقایسه می‌کنه و ارزون‌ترین قیمت رو اول نشون میده. نام محصول رو بنویس و قیمتا رو ببین.">
 <link rel="canonical" href="https://pingyou.ir/">
@@ -30,11 +36,15 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="dns-prefetch" href="https://gheymatyab-api.freemasonry.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"PingYou","alternateName":"پینگ‌یو","logo":"https://pingyou.ir/assets/logo.webp","slogan":"قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن","url":"https://pingyou.ir/","inLanguage":"fa-IR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://pingyou.ir/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "PingYou", "alternateName": "پینگ‌یو", "url": "https://pingyou.ir/", "logo": "https://pingyou.ir/assets/logo.webp", "slogan": "قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "قیمتا چقدر تازه‌ان؟", "acceptedAnswer": {"@type": "Answer", "text": "قیمتا موقع جستجو زنده از فروشگاهای آنلاین گرفته میشن. با این حال ممکنه قیمت یا موجودی تو فروشگاه تغییر کرده باشه، پس قبل پرداخت همون‌جا چک کن."}}, {"@type": "Question", "name": "چرا اسم فروشگاها رو نشون نمیدین؟", "acceptedAnswer": {"@type": "Answer", "text": "واسه اینکه مقایسه‌ات فقط روی قیمت و شرایط خرید باشه، نه روی اسم. با دکمه مشاهده و خرید مستقیم به صفحه همون محصول تو فروشگاه میری."}}, {"@type": "Question", "name": "خرید از خود پینگ‌یو انجام میشه؟", "acceptedAnswer": {"@type": "Answer", "text": "نه. پینگ‌یو فقط مقایسه می‌کنه. خرید و پرداخت تو خود فروشگاه انجام میشه و مسئولیت سفارش با فروشگاهه."}}, {"@type": "Question", "name": "اگه قیمت زنده برنگشت چه کار کنم؟", "acceptedAnswer": {"@type": "Answer", "text": "بعضی وقتا فروشگاها درخواست مستقیم مرورگر رو می‌بندن. تو اون حالت قیمت ساختگی نشون نمیدیم و لینک مستقیم همون جستجو تو هر فروشگاه رو میدیم."}}, {"@type": "Question", "name": "علاقه‌مندی و هشدار قیمت کجا ذخیره میشه؟", "acceptedAnswer": {"@type": "Answer", "text": "فعلا فقط روی همین دستگاه و مرورگر خودت ذخیره میشه و جایی فرستاده نمیشه."}}, {"@type": "Question", "name": "پینگ‌یو رایگانه؟", "acceptedAnswer": {"@type": "Answer", "text": "بله. جستجو و مقایسه قیمت واسه همه رایگانه و ثبت‌نام هم لازم نداره."}}]}]}
 </script>
 <script src="theme-init.js"></script>
 </head>
@@ -42,7 +52,7 @@
 <a class="skip" href="#main">پرش به محتوای اصلی</a>
 <header class="topbar">
   <a class="brand" href="./" aria-label="PingYou پینگ‌یو، صفحه اصلی">
-    <img class="logo" src="assets/logo-mark.png" alt="" width="46" height="46">
+    <img class="logo" src="assets/logo-mark.png" alt="لوگوی PingYou پینگ‌یو" width="46" height="46">
     <span class="brand-text" dir="ltr"><span class="wordmark">Ping<em>You</em></span><small>پینگ‌یو • pingyou.ir</small></span>
   </a>
   <button id="megaBtn" class="mega-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="megaWrap">
@@ -87,7 +97,7 @@
 
 <main id="main">
   <section class="hero">
-    <img class="hero-logo" src="assets/logo-full.png" alt="PingYou پینگ‌یو" width="300">
+    <img class="hero-logo" src="assets/logo-full.png" alt="لوگوی PingYou پینگ‌یو" width="300" fetchpriority="high">
     <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> مقایسه زنده قیمت فروشگاهای آنلاین</span>
     <h1>قیمت رو <span class="accent">پینگ</span> کن، ارزون‌ترین رو پیدا کن</h1>
     <p id="announcement" class="announcement" hidden></p>
@@ -246,20 +256,20 @@
     <div class="section-head"><h2 id="shareTitle">PingYou رو به دوستت معرفی کن</h2></div>
     <div class="share-row">
       <button id="shareCopy" class="ghost-btn" type="button">کپی لینک</button>
-      <a id="shareTelegram" class="ghost-btn link-btn" target="_blank" rel="noopener">اشتراک در تلگرام</a>
-      <a id="shareWhatsapp" class="ghost-btn link-btn" target="_blank" rel="noopener">اشتراک در واتساپ</a>
-      <a id="shareX" class="ghost-btn link-btn" target="_blank" rel="noopener">اشتراک در ایکس</a>
+      <a id="shareTelegram" class="ghost-btn link-btn" target="_blank" rel="noopener noreferrer">اشتراک در تلگرام</a>
+      <a id="shareWhatsapp" class="ghost-btn link-btn" target="_blank" rel="noopener noreferrer">اشتراک در واتساپ</a>
+      <a id="shareX" class="ghost-btn link-btn" target="_blank" rel="noopener noreferrer">اشتراک در ایکس</a>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="foot-brand">
-    <img class="foot-logo" src="assets/logo-full.png" alt="PingYou پینگ‌یو" width="210"><p class="muted">پینگ‌یو، قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن</p>
+    <img class="foot-logo" src="assets/logo-full.png" alt="لوگوی PingYou پینگ‌یو" width="210" loading="lazy"><p class="muted">پینگ‌یو، قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن</p>
     <p class="muted">قیمتا از فروشگاها گرفته میشن و ممکنه تغییر کنند. قیمت نهایی همونیه که تو صفحه فروشگاه می‌بینی.</p>
   </div>
   <nav class="foot-links" aria-label="لینک‌های پایین سایت">
-    <a href="./">خانه</a><a href="#categories">دسته‌بندی‌ها</a><a href="#deals">پیشنهادها</a><a href="#blog">وبلاگ</a><a href="#faq">سوالات</a><a href="privacy.html">حریم خصوصی</a><a href="terms.html">قانونای استفاده</a><a href="admin/">مدیریت سایت</a>
+    <a href="./">خانه</a><a href="#categories">دسته‌بندی‌ها</a><a href="#deals">پیشنهادها</a><a href="#blog">وبلاگ</a><a href="#faq">سوالات</a><a href="privacy.html">حریم خصوصی</a><a href="terms.html">قانونای استفاده</a>
     <button id="copyBtn" class="text-btn" type="button">کپی لینک سایت</button>
   </nav>
 </footer>
