@@ -1,5 +1,5 @@
 'use strict';
-/* سرویس‌ورکر قیمت‌یاب: کش پوسته سایت برای باز شدن سریع و آفلاین.
+/* سرویس‌ورکر PingYou: کش پوسته سایت برای باز شدن سریع و آفلاین.
    قیمت‌ها و داده زنده هرگز کش نمی‌شوند. */
 const CACHE='pingyou-v2';
 const SHELL=['./','index.html','styles.css','app.js','theme-init.js','manifest.webmanifest','privacy.html','terms.html'];
