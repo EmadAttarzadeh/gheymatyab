@@ -369,3 +369,11 @@ html[data-theme="dark"] .cat-badge{color:var(--accent)}
   .modal{padding:10px}
   .modal-card{padding:22px 16px;max-height:92vh}
 }
+
+/* design polish: trust footer, consistent motion, focus */
+.trust-strip{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.trust-strip span{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700}
+a,button{transition:filter .15s,transform .15s,border-color .15s,background .15s}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.card:hover,.cat-card:hover,.deal:hover,.blog-card:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.card:hover,.cat-card:hover,.deal:hover,.blog-card:hover{transform:none}}
