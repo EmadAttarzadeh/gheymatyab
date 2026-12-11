@@ -1,9 +1,23 @@
 'use strict';
+/* ===== تنظیمات اتصال به سرور واسط قیمت =====
+   وقتی آدرس سرور واسط آماده شد فقط همین یک خط را پر کن.
+   مثال: const API_BASE='https://gheymatyab-api.example.workers.dev';
+   خالی باشد یعنی تلاش مستقیم از مرورگر و در صورت خطا نمایش لینک جایگزین. */
+const API_BASE='';
+const SITE_URL='https://pingyou.ir/';
+/* آمار بازدید حریم‌خصوصی‌محور: پیش‌فرض خاموش است. برای فعال کردن آدرس اسکریپت آمار را اینجا بگذار. */
+const ANALYTICS_SRC='';
+
 const $=s=>document.querySelector(s);
 const input=$('#q'),form=$('#searchForm'),box=$('#suggestBox'),list=$('#suggestList'),label=$('#suggestLabel');
 const faNum=n=>Number(n).toLocaleString('fa-IR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim().toLowerCase();
+const safeUrl=u=>{try{const x=new URL(String(u),location.href);return ['http:','https:'].includes(x.protocol)?x.href:'';}catch(e){return '';}};
+const store={
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
 
 const DEFAULT_POPULAR=['گوشی سامسونگ A55','آیفون ۱۶ پرو مکس','ایرپاد پرو ۲','لپ تاپ ایسوس','تلویزیون ال جی','ساعت هوشمند شیائومی','پلی استیشن ۵','هدفون سونی'];
 const LOCAL_SUGGEST=[...DEFAULT_POPULAR,
@@ -15,44 +29,156 @@ const LOCAL_SUGGEST=[...DEFAULT_POPULAR,
  'دوچرخه','کفش رانینگ','عطر مردانه','عطر زنانه','کرم ضد آفتاب','ریش تراش','سشوار','اتوی مو'];
 let popular=[...DEFAULT_POPULAR];
 
-/* settings from CMS, fallback defaults */
-fetch('content/settings.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(s=>{
+/* ===== داده‌های پیش‌فرض بخش‌ها (اگر فایل محتوا نیاید) ===== */
+const DEFAULT_CATEGORIES=[
+ {title:'موبایل',subtitle:'گوشی و تبلت',icon:'📱',query:'گوشی موبایل'},
+ {title:'لپ‌تاپ',subtitle:'کامپیوتر و لوازم',icon:'💻',query:'لپ تاپ'},
+ {title:'هدفون',subtitle:'ایرپاد و هدست',icon:'🎧',query:'ایرپاد'},
+ {title:'تلویزیون',subtitle:'صوتی و تصویری',icon:'📺',query:'تلویزیون'},
+ {title:'ساعت هوشمند',subtitle:'گجت پوشیدنی',icon:'⌚',query:'ساعت هوشمند'},
+ {title:'بازی',subtitle:'کنسول و دسته',icon:'🎮',query:'کنسول بازی'},
+ {title:'خانه و آشپزخانه',subtitle:'لوازم خانگی',icon:'🏠',query:'یخچال فریزر'},
+ {title:'زیبایی',subtitle:'مراقبت شخصی',icon:'✨',query:'ریش تراش'}];
+const DEFAULT_DEALS=[
+ {title:'آیفون ۱۶ پرو مکس',note:'پرجستجوترین گوشی این روزها، قبل خرید ارزان‌ترین را ببین',badge:'داغ',query:'آیفون ۱۶ پرو مکس'},
+ {title:'گوشی سامسونگ A55',note:'میان‌رده محبوب با اختلاف قیمت زیاد بین فروشگاه‌ها',badge:'پیشنهاد ما',query:'گوشی سامسونگ A55'},
+ {title:'ایرپاد پرو ۲',note:'قیمتش بین فروشگاه‌ها حسابی فرق می‌کند',badge:'چک کن',query:'ایرپاد پرو ۲'}];
+const DEFAULT_FAQ=[
+ {question:'قیمت‌ها چقدر تازه‌اند؟',answer:'قیمت‌ها هنگام جستجو زنده از فروشگاه‌های آنلاین گرفته می‌شوند. با این حال ممکن است قیمت یا موجودی در فروشگاه تغییر کرده باشد، پس قبل از پرداخت همان‌جا چک کن.'},
+ {question:'چرا اسم فروشگاه‌ها را نشان نمی‌دهید؟',answer:'برای اینکه مقایسه‌ات فقط روی قیمت و شرایط خرید باشد، نه روی اسم. با دکمه مشاهده و خرید مستقیم به صفحه همان محصول در فروشگاه می‌روی.'},
+ {question:'خرید از خود قیمت‌یاب انجام می‌شود؟',answer:'نه. قیمت‌یاب فقط مقایسه می‌کند. خرید و پرداخت در خود فروشگاه انجام می‌شود و مسئولیتی بابت سفارش با فروشگاه است.'},
+ {question:'اگر قیمت زنده برنگشت چه کار کنم؟',answer:'گاهی فروشگاه‌ها درخواست مستقیم مرورگر را می‌بندند. در آن حالت قیمت ساختگی نشان نمی‌دهیم و لینک مستقیم همان جستجو در هر فروشگاه را می‌دهیم.'},
+ {question:'علاقه‌مندی و هشدار قیمت کجا ذخیره می‌شود؟',answer:'فعلاً فقط روی همین دستگاه و مرورگر خودت ذخیره می‌شود و جایی فرستاده نمی‌شود.'}];
+
+/* ===== بارگذاری محتوای مدیریت‌شده از CMS ===== */
+async function loadJSON(path){try{const r=await fetch(path,{cache:'no-cache'});return r.ok?await r.json():null;}catch(e){return null;}}
+loadJSON('content/settings.json').then(s=>{
   if(!s)return;
   if(s.tagline){const lead=document.querySelector('.lead');if(lead)lead.textContent=s.tagline;}
   if(s.announcement){const a=$('#announcement');a.textContent=s.announcement;a.hidden=false;}
   const listPop=Array.isArray(s.popular_searches)?s.popular_searches.map(x=>typeof x==='string'?x:(x&&x.term)).filter(Boolean):[];
   if(listPop.length)popular=listPop.slice(0,12);
   renderPopular();
-}).catch(()=>{});
+});
+loadJSON('content/categories.json').then(d=>renderCategories(Array.isArray(d?.categories)&&d.categories.length?d.categories:DEFAULT_CATEGORIES));
+loadJSON('content/deals.json').then(d=>renderDeals(Array.isArray(d?.deals)&&d.deals.length?d.deals:DEFAULT_DEALS));
+loadJSON('content/faq.json').then(d=>renderFaq(Array.isArray(d?.faq)&&d.faq.length?d.faq:DEFAULT_FAQ));
+loadJSON('content/blog.json').then(d=>renderBlog(Array.isArray(d?.posts)?d.posts:[]));
 
-/* theme */
+function renderCategories(cats){
+  $('#categoryGrid').replaceChildren(...cats.slice(0,12).map(c=>{
+    const b=document.createElement('button');b.type='button';b.className='cat';
+    const ic=document.createElement('span');ic.className='ic';ic.setAttribute('aria-hidden','true');ic.textContent=c.icon||'🛒';
+    const t=document.createElement('b');t.textContent=c.title||'';
+    const s=document.createElement('small');s.textContent=c.subtitle||'';
+    b.append(ic,t,s);
+    b.addEventListener('click',()=>{input.value=c.query||c.title;doSearch(c.query||c.title);});
+    return b;
+  }));
+}
+function renderDeals(deals){
+  $('#dealGrid').replaceChildren(...deals.slice(0,9).map(d=>{
+    const b=document.createElement('button');b.type='button';b.className='deal';
+    if(d.badge){const badge=document.createElement('span');badge.className='deal-badge';badge.textContent=d.badge;b.appendChild(badge);}
+    const h=document.createElement('h3');h.textContent=d.title||'';
+    const p=document.createElement('p');p.textContent=d.note||'';
+    const cta=document.createElement('span');cta.className='deal-cta';cta.textContent='دیدن ارزان‌ترین قیمت ←';
+    b.append(h,p,cta);
+    b.addEventListener('click',()=>{input.value=d.query||d.title;doSearch(d.query||d.title);});
+    return b;
+  }));
+}
+function renderFaq(items){
+  $('#faqList').replaceChildren(...items.map(it=>{
+    const wrap=document.createElement('div');wrap.className='faq-item';
+    const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-expanded','false');
+    const q=document.createElement('span');q.textContent=it.question||'';
+    const chev=document.createElement('span');chev.className='chev';chev.textContent='▾';chev.setAttribute('aria-hidden','true');
+    btn.append(q,chev);
+    const a=document.createElement('div');a.className='faq-a';a.hidden=true;a.textContent=it.answer||'';
+    btn.addEventListener('click',()=>{
+      const open=a.hidden;a.hidden=!open;wrap.classList.toggle('open',open);
+      btn.setAttribute('aria-expanded',String(open));
+    });
+    wrap.append(btn,a);return wrap;
+  }));
+}
+let blogPosts=[];
+function renderBlog(posts){
+  blogPosts=posts;
+  const grid=$('#blogGrid');
+  if(!posts.length){grid.innerHTML='<p class="empty-box">به‌زودی راهنمای خرید و نکته‌های ارزان‌تر خریدن اینجا منتشر می‌شود.</p>';return;}
+  grid.replaceChildren(...posts.slice(0,9).map((p,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='blog-card';
+    const img=safeUrl(p.image);
+    if(img){const im=document.createElement('img');im.loading='lazy';im.alt='';im.src=img;im.addEventListener('error',()=>im.remove());b.appendChild(im);}
+    const body=document.createElement('div');body.className='blog-body';
+    if(p.date){const t=document.createElement('time');t.textContent=new Date(p.date).toLocaleDateString('fa-IR');body.appendChild(t);}
+    const h=document.createElement('h3');h.textContent=p.title||'';
+    const d=document.createElement('p');d.textContent=p.description||'';
+    body.append(h,d);b.appendChild(body);
+    b.addEventListener('click',()=>openBlog(i));
+    return b;
+  }));
+}
+function openBlog(i){
+  const p=blogPosts[i];if(!p)return;
+  const body=$('#modalBody');body.replaceChildren();
+  const img=safeUrl(p.image);
+  if(img){const im=document.createElement('img');im.alt='';im.src=img;body.appendChild(im);}
+  String(p.body||'').split(/\n{2,}/).forEach(par=>{
+    const t=par.trim();if(!t)return;
+    if(t.startsWith('## ')){const h=document.createElement('h3');h.textContent=t.slice(3);body.appendChild(h);}
+    else{const el=document.createElement('p');el.textContent=t.replace(/^#+\s*/,'');body.appendChild(el);}
+  });
+  openModal(p.title||'وبلاگ');
+}
+
+/* ===== مودال ===== */
+let lastFocus=null;
+function openModal(title){
+  lastFocus=document.activeElement;
+  $('#modalTitle').textContent=title;
+  $('#modal').hidden=false;
+  $('.modal-close').focus();
+}
+function closeModal(){$('#modal').hidden=true;if(lastFocus)lastFocus.focus();}
+document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',closeModal));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal();});
+
+/* ===== تم، اشتراک، کپی ===== */
 $('#themeBtn').addEventListener('click',()=>{
   const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
   document.documentElement.dataset.theme=next;
   try{localStorage.setItem('gheymatyab-theme',next);}catch(e){}
 });
-
-/* toast, share, copy */
 let toastTimer;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2600);}
-async function shareSite(){
-  const data={title:'قیمت‌یاب',text:'ارزان‌ترین قیمت محصول را در قیمت‌یاب پیدا کن',url:'https://gheymatyab.cv/'};
-  try{if(navigator.share){await navigator.share(data);return;}}catch(e){if(e.name==='AbortError')return;}
-  copyLink();
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2800);}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg);}
+  catch(e){toast('کپی نشد، آدرس سایت pingyou.ir است');}
 }
-async function copyLink(){
-  try{await navigator.clipboard.writeText('https://gheymatyab.cv/');toast('لینک سایت کپی شد');}
-  catch(e){toast('کپی نشد، آدرس سایت gheymatyab.cv است');}
+async function shareSite(){
+  const data={title:'قیمت‌یاب',text:'ارزان‌ترین قیمت محصول را در قیمت‌یاب پیدا کن',url:SITE_URL};
+  try{if(navigator.share){await navigator.share(data);return;}}catch(e){if(e.name==='AbortError')return;}
+  copyText(SITE_URL,'لینک سایت کپی شد');
 }
 $('#shareBtn').addEventListener('click',shareSite);
-$('#copyBtn').addEventListener('click',copyLink);
+$('#copyBtn').addEventListener('click',()=>copyText(SITE_URL,'لینک سایت کپی شد'));
+$('#shareCopy').addEventListener('click',()=>copyText(SITE_URL,'لینک سایت کپی شد'));
+(function initShareLinks(){
+  const text=encodeURIComponent('ارزان‌ترین قیمت محصول را در قیمت‌یاب پیدا کن');
+  const url=encodeURIComponent(SITE_URL);
+  $('#shareTelegram').href='https://t.me/share/url?url='+url+'&text='+text;
+  $('#shareWhatsapp').href='https://wa.me/?text='+text+'%20'+url;
+  $('#shareX').href='https://x.com/intent/post?text='+text+'&url='+url;
+})();
 
-/* recent searches */
+/* ===== جستجوهای اخیر و پرطرفدار ===== */
 const RECENT_KEY='gheymatyab-recent';
-function getRecent(){try{return JSON.parse(localStorage.getItem(RECENT_KEY))||[];}catch(e){return[];}}
+const getRecent=()=>store.get(RECENT_KEY,[]);
 function saveRecent(q){
-  const items=[q,...getRecent().filter(x=>norm(x)!==norm(q))].slice(0,8);
-  try{localStorage.setItem(RECENT_KEY,JSON.stringify(items));}catch(e){}
+  store.set(RECENT_KEY,[q,...getRecent().filter(x=>norm(x)!==norm(q))].slice(0,8));
   renderRecent();
 }
 function chip(text){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=text;b.addEventListener('click',()=>{input.value=text;doSearch(text);});return b;}
@@ -63,9 +189,8 @@ function renderRecent(){
 $('#clearRecent').addEventListener('click',()=>{try{localStorage.removeItem(RECENT_KEY);}catch(e){}renderRecent();});
 function renderPopular(){$('#popularChips').replaceChildren(...popular.map(chip));}
 renderPopular();renderRecent();
-document.querySelectorAll('.cat').forEach(c=>c.addEventListener('click',()=>{input.value=c.dataset.q;doSearch(c.dataset.q);}));
 
-/* autocomplete */
+/* ===== پیشنهاد زنده هنگام تایپ ===== */
 let suggestions=[],activeIndex=-1,suggestSeq=0,debounceTimer=null;
 function localSuggestions(q){
   const nq=norm(q);
@@ -105,7 +230,6 @@ function setActive(i){
 }
 function closeSuggestions(){box.hidden=true;input.setAttribute('aria-expanded','false');activeIndex=-1;}
 function pickSuggestion(text){input.value=text;closeSuggestions();doSearch(text);}
-
 function googleSuggest(q){
   return new Promise((resolve,reject)=>{
     const cb='__gheymatyabSuggest'+(++suggestSeq)+'_'+Date.now();
@@ -127,8 +251,8 @@ async function updateSuggestions(){
   try{
     const live=await googleSuggest(q);
     if(seq!==suggestSeq||norm(input.value)!==norm(q))return;
-    if(live.length)renderSuggestions(live,q,'پرجستجوترین جستجوهای کاربران در گوگل');
-  }catch(e){/* local suggestions stay, honestly labelled */}
+    if(live.length)renderSuggestions(live,q,'پرجستجوترین عبارت‌های کاربران');
+  }catch(e){/* پیشنهاد محلی می‌ماند */}
 }
 input.addEventListener('input',()=>{clearTimeout(debounceTimer);debounceTimer=setTimeout(updateSuggestions,140);});
 input.addEventListener('focus',updateSuggestions);
@@ -142,68 +266,201 @@ input.addEventListener('keydown',e=>{
   else if(e.key==='Escape'){closeSuggestions();}
 });
 
-/* price sources */
+/* ===== منابع قیمت (نام منبع هرگز به کاربر نشان داده نمی‌شود) ===== */
 const ACCESSORY=['قاب','کاور','گلس','محافظ صفحه','محافظ لنز','بند ساعت','کیف گوشی','برچسب','استیکر'];
 const USED=['کارکرده','دست دوم','دست‌دوم','استوک'];
+const SOURCE_LABELS=['منبع اول','منبع دوم','منبع سوم','منبع چهارم','منبع پنجم','منبع ششم'];
 function num(v){const n=Number(String(v??'').replace(/[^0-9.]/g,''));return Number.isFinite(n)&&n>0?n:null;}
 function pick(obj,keys){for(const k of keys){if(obj&&obj[k]!=null&&obj[k]!=='')return obj[k];}return null;}
-
-async function fetchJSON(url,ms=9000){
+async function fetchJSON(url,ms=12000){
   const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms);
   try{
-    const r=await fetch(url,{signal:ctrl.signal,headers:{Accept:'application/json'}});
+    const r=await fetch(url,{signal:ctrl.signal,headers:{Accept:'application/json'},referrerPolicy:'strict-origin-when-cross-origin'});
     if(!r.ok)throw new Error('http '+r.status);
     return await r.json();
   }finally{clearTimeout(t);}
 }
-function torobItems(data){
+function cleanItem(it,source,sourceName){
+  if(!it||!it.title||!num(it.price))return null;
+  return{
+    title:String(it.title).slice(0,220),price:Math.round(num(it.price)),
+    source,sourceName,
+    shop:String(it.shop||'فروشگاه تاییدشده').slice(0,80),
+    city:String(it.city||'').slice(0,40),
+    image:safeUrl(it.image||''),
+    url:safeUrl(it.url||'')||'#'
+  };
+}
+function torobItems(data,sourceName){
   const arr=data?.results||data?.data?.results||data?.products||[];
   if(!Array.isArray(arr))return[];
   return arr.map(it=>{
-    const price=num(pick(it,['price','min_price','price_min','selling_price']));
     const title=[it.name1,it.name2].filter(Boolean).join(' ')||pick(it,['name','title','title_fa']);
     const url=pick(it,['web_client_absolute_url','absolute_url','url','link']);
-    return title&&price?{
-      title:String(title),price,source:'torob',sourceName:'منبع اول',
-      shop:pick(it,['shop_name','shopName','seller_name'])||'فروشگاه',
-      city:pick(it,['city','shop_city'])||'',
-      image:pick(it,['image_url','image','img_url'])||'',
-      url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):'https://torob.com/search/?query='+encodeURIComponent(title)
-    }:null;
+    return cleanItem({
+      title,price:pick(it,['price','min_price','price_min','selling_price']),
+      shop:pick(it,['shop_name','shopName','seller_name']),city:pick(it,['city','shop_city']),
+      image:pick(it,['image_url','image','img_url']),
+      url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):''
+    },'s1',sourceName);
   }).filter(Boolean);
 }
-function digikalaItems(data){
+function digikalaItems(data,sourceName){
   const arr=data?.data?.products||data?.products||data?.data?.items||[];
   if(!Array.isArray(arr))return[];
   return arr.map(it=>{
     const variant=it.default_variant||{};
     let price=num(variant.price?.selling_price??pick(it,['price','selling_price','min_price']));
-    if(price&&price>5000000)price=Math.round(price/10); /* Digikala API prices are in Rial */
-    const title=pick(it,['title_fa','title','name']);
+    if(price&&price>5000000)price=Math.round(price/10);
     const uri=it.url?.uri||pick(it,['url','link']);
-    return title&&price?{
-      title:String(title),price,source:'digikala',sourceName:'منبع دوم',
-      shop:variant.seller?.title||'فروشگاه',city:'',
-      image:it.images?.main?.url?.[0]||pick(it,['image','image_url'])||'',
-      url:uri?(String(uri).startsWith('http')?String(uri):'https://www.digikala.com'+uri):'https://www.digikala.com/search/?q='+encodeURIComponent(title)
-    }:null;
+    return cleanItem({
+      title:pick(it,['title_fa','title','name']),price,
+      shop:variant.seller?.title,city:'',
+      image:it.images?.main?.url?.[0]||pick(it,['image','image_url']),
+      url:uri?(String(uri).startsWith('http')?String(uri):'https://www.digikala.com'+uri):''
+    },'s2',sourceName);
   }).filter(Boolean);
 }
-async function searchTorob(q){
-  const urls=[
-    'https://api.torob.com/v4/base-product/search/?q='+encodeURIComponent(q)+'&page=0&size=24&source=next_desktop',
-    'https://api.torob.com/v4/base-product/search/?q='+encodeURIComponent(q)+'&page=0&size=24'
-  ];
-  let lastErr;
-  for(const u of urls){try{return torobItems(await fetchJSON(u));}catch(e){lastErr=e;}}
-  throw lastErr;
+function genericItems(data,source,sourceName){
+  const arr=Array.isArray(data)?data:(data?.items||data?.results||data?.products||[]);
+  if(!Array.isArray(arr))return[];
+  return arr.map(it=>cleanItem({
+    title:pick(it,['title','name','title_fa']),
+    price:pick(it,['price','min_price','selling_price']),
+    shop:pick(it,['shop','shop_name','seller','seller_name']),
+    city:pick(it,['city','shop_city']),
+    image:pick(it,['image','image_url','img_url']),
+    url:pick(it,['url','link','absolute_url'])
+  },source,sourceName)).filter(Boolean);
 }
-async function searchDigikala(q){
-  const data=await fetchJSON('https://api.digikala.com/v1/search/?q='+encodeURIComponent(q));
-  return digikalaItems(data);
+/* سرور واسط: پاسخ {sources:{...}} با کلیدهای داخلی، برچسب نمایشی همیشه عمومی است */
+async function searchViaApi(q){
+  const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q),20000);
+  const sources=data?.sources||{};
+  const items=[];
+  Object.keys(sources).forEach((key,i)=>{
+    const payload=sources[key];if(!payload)return;
+    const label=SOURCE_LABELS[i]||('منبع '+(i+1));
+    if(key==='torob')items.push(...torobItems(payload,label));
+    else if(key==='digikala')items.push(...digikalaItems(payload,label));
+    else items.push(...genericItems(payload,'s'+(i+1),label));
+  });
+  return items;
+}
+async function searchDirect(q){
+  const jobs=[
+    fetchJSON('https://api.torob.com/v4/base-product/search/?q='+encodeURIComponent(q)+'&page=0&size=24').then(d=>torobItems(d,SOURCE_LABELS[0])),
+    fetchJSON('https://api.digikala.com/v1/search/?q='+encodeURIComponent(q)).then(d=>digikalaItems(d,SOURCE_LABELS[1]))
+  ];
+  const settled=await Promise.allSettled(jobs);
+  return settled.flatMap(r=>r.status==='fulfilled'?r.value:[]);
 }
 
-/* results */
+/* ===== علاقه‌مندی و مقایسه ===== */
+const FAV_KEY='gheymatyab-favorites',COMPARE_KEY='gheymatyab-compare';
+const itemKey=it=>norm(it.title)+'|'+it.price;
+const getFavs=()=>store.get(FAV_KEY,[]);
+const getCompare=()=>store.get(COMPARE_KEY,[]);
+function toggleFav(it){
+  const favs=getFavs();const k=itemKey(it);
+  const exists=favs.some(f=>itemKey(f)===k);
+  store.set(FAV_KEY,exists?favs.filter(f=>itemKey(f)!==k):[it,...favs].slice(0,60));
+  toast(exists?'از علاقه‌مندی‌ها برداشته شد':'به علاقه‌مندی‌ها اضافه شد ❤️');
+  renderFavs();renderResults(false);
+}
+function toggleCompare(it){
+  const listCmp=getCompare();const k=itemKey(it);
+  if(listCmp.some(f=>itemKey(f)===k)){store.set(COMPARE_KEY,listCmp.filter(f=>itemKey(f)!==k));}
+  else if(listCmp.length>=3){toast('حداکثر سه محصول را می‌توانی مقایسه کنی');return;}
+  else{store.set(COMPARE_KEY,[...listCmp,it]);toast('به مقایسه اضافه شد');}
+  renderCompareTray();renderResults(false);
+}
+function renderCompareTray(){
+  const listCmp=getCompare();
+  $('#compareTray').hidden=!listCmp.length;
+  $('#compareInfo').textContent=faNum(listCmp.length)+' محصول برای مقایسه انتخاب شده';
+}
+$('#compareClear').addEventListener('click',()=>{store.set(COMPARE_KEY,[]);renderCompareTray();renderResults(false);});
+$('#compareOpen').addEventListener('click',()=>{
+  const items=getCompare();if(!items.length)return;
+  const min=Math.min(...items.map(i=>i.price));
+  const rows=[
+    ['محصول',items.map(i=>i.title)],
+    ['قیمت',items.map(i=>faNum(i.price)+' تومان')],
+    ['فروشنده',items.map(i=>i.shop||'فروشگاه تاییدشده')],
+    ['شهر',items.map(i=>i.city||'—')],
+    ['منبع',items.map(i=>i.sourceName||'')]
+  ];
+  const wrap=document.createElement('div');wrap.className='table-scroll';
+  const table=document.createElement('table');table.className='compare-table';
+  rows.forEach(([head,cells])=>{
+    const tr=document.createElement('tr');
+    const th=document.createElement('th');th.textContent=head;tr.appendChild(th);
+    cells.forEach((c,i)=>{
+      const td=document.createElement('td');td.textContent=c;
+      if(head==='قیمت'&&items[i].price===min)td.className='best-price';
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+  const tr=document.createElement('tr');
+  const th=document.createElement('th');th.textContent='خرید';tr.appendChild(th);
+  items.forEach(i=>{
+    const td=document.createElement('td');
+    const a=document.createElement('a');a.textContent='مشاهده و خرید';a.href=safeUrl(i.url)||'#';
+    a.target='_blank';a.rel='noopener noreferrer nofollow';td.appendChild(a);tr.appendChild(td);
+  });
+  table.appendChild(tr);wrap.appendChild(table);
+  $('#modalBody').replaceChildren(wrap);
+  openModal('مقایسه محصول‌ها');
+});
+function productCard(it,rank,cheapest){
+  const card=document.createElement('article');
+  card.className='card'+(cheapest?' cheapest':'');
+  const rankEl=document.createElement('span');rankEl.className='rank';rankEl.textContent=faNum(rank);card.appendChild(rankEl);
+  const tools=document.createElement('div');tools.className='card-tools';
+  const favOn=getFavs().some(f=>itemKey(f)===itemKey(it));
+  const favBtn=document.createElement('button');favBtn.type='button';
+  favBtn.className='tool-btn'+(favOn?' on':'');favBtn.textContent=favOn?'♥':'♡';
+  favBtn.setAttribute('aria-label',favOn?'برداشتن از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها');
+  favBtn.addEventListener('click',()=>toggleFav(it));
+  const cmpOn=getCompare().some(f=>itemKey(f)===itemKey(it));
+  const cmpBtn=document.createElement('button');cmpBtn.type='button';
+  cmpBtn.className='tool-btn'+(cmpOn?' compare-on':'');cmpBtn.textContent='⇄';
+  cmpBtn.setAttribute('aria-label','افزودن به مقایسه');
+  cmpBtn.addEventListener('click',()=>toggleCompare(it));
+  tools.append(favBtn,cmpBtn);card.appendChild(tools);
+  if(cheapest){const b=document.createElement('span');b.className='badge';b.textContent='ارزان‌ترین قیمت';card.appendChild(b);}
+  if(it.image){
+    const im=document.createElement('img');im.loading='lazy';im.alt='';im.src=it.image;
+    im.addEventListener('error',()=>im.remove());card.appendChild(im);
+  }
+  const h=document.createElement('h3');h.textContent=it.title;card.appendChild(h);
+  const meta=document.createElement('div');meta.className='meta';
+  const verified=document.createElement('span');verified.className='verified';verified.textContent='✓ فروشنده تاییدشده';
+  const src=document.createElement('span');src.textContent=it.sourceName||'';
+  const shop=document.createElement('span');shop.textContent='فروشنده: '+(it.shop||'فروشگاه تاییدشده');
+  meta.append(verified,src,shop);
+  if(it.city){const c=document.createElement('span');c.textContent='شهر: '+it.city;meta.appendChild(c);}
+  card.appendChild(meta);
+  const price=document.createElement('div');price.className='price';
+  price.textContent=faNum(it.price)+' ';
+  const small=document.createElement('small');small.textContent='تومان';price.appendChild(small);
+  card.appendChild(price);
+  const buy=document.createElement('a');buy.className='buy';buy.textContent='مشاهده و خرید';
+  buy.href=safeUrl(it.url)||'#';buy.target='_blank';buy.rel='noopener noreferrer nofollow';
+  card.appendChild(buy);
+  return card;
+}
+function renderFavs(){
+  const favs=getFavs();
+  const badge=$('#favCount');badge.hidden=!favs.length;badge.textContent=faNum(favs.length);
+  $('#favEmpty').hidden=favs.length>0;
+  $('#favGrid').replaceChildren(...favs.map((it,i)=>productCard(it,i+1,false)));
+}
+$('#favBtn').addEventListener('click',()=>$('#favorites').scrollIntoView({behavior:'smooth'}));
+
+/* ===== نتیجه‌ها ===== */
 let allItems=[],currentQuery='',sortAsc=true;
 function directLinks(q){
   const e=encodeURIComponent(q);
@@ -218,7 +475,7 @@ function visibleItems(){
   const src=$('#sourceFilter').value;
   const hideAcc=$('#hideAccessories').checked&&!ACCESSORY.some(a=>norm(currentQuery).includes(norm(a)));
   const newOnly=$('#newOnly').checked;
-  let items=allItems.filter(it=>
+  const items=allItems.filter(it=>
     (src==='all'||it.source===src)&&
     (!hideAcc||!ACCESSORY.some(a=>norm(it.title).includes(norm(a))))&&
     (!newOnly||!USED.some(u=>norm(it.title).includes(norm(u))))
@@ -226,75 +483,201 @@ function visibleItems(){
   items.sort((a,b)=>sortAsc?a.price-b.price:b.price-a.price);
   return items;
 }
-function renderResults(){
+function renderResults(scroll=true){
+  if(!allItems.length)return;
   const items=visibleItems();
-  const section=$('#resultsSection');
-  section.hidden=false;
+  $('#resultsSection').hidden=false;
   $('#resultsTitle').textContent='قیمت‌های «'+currentQuery+'»';
   const sources=[...new Set(allItems.map(i=>i.sourceName))].join(' و ');
   $('#resultsMeta').textContent=faNum(items.length)+' نتیجه از '+sources+'، مرتب‌شده از '+(sortAsc?'ارزان‌ترین':'گران‌ترین');
   const prices=items.map(i=>i.price).sort((a,b)=>a-b);
+  const summary=$('#summary');summary.replaceChildren();
   if(prices.length){
     const median=prices[Math.floor(prices.length/2)];
-    $('#summary').innerHTML=
-      '<div class="sum-card best"><small>ارزان‌ترین</small><b>'+faNum(prices[0])+' تومان</b></div>'+
-      '<div class="sum-card"><small>قیمت میانی</small><b>'+faNum(median)+' تومان</b></div>'+
-      '<div class="sum-card"><small>گران‌ترین</small><b>'+faNum(prices[prices.length-1])+' تومان</b></div>'+
-      '<div class="sum-card"><small>تعداد نتیجه</small><b>'+faNum(prices.length)+'</b></div>';
-  }else{$('#summary').innerHTML='';}
+    [['ارزان‌ترین',faNum(prices[0])+' تومان',true],['قیمت میانی',faNum(median)+' تومان',false],
+     ['گران‌ترین',faNum(prices[prices.length-1])+' تومان',false],['تعداد نتیجه',faNum(prices.length),false]
+    ].forEach(([labelText,value,best])=>{
+      const d=document.createElement('div');d.className='sum-card'+(best?' best':'');
+      const s=document.createElement('small');s.textContent=labelText;
+      const b=document.createElement('b');b.textContent=value;
+      d.append(s,b);summary.appendChild(d);
+    });
+  }
   const cheapest=prices.length?prices[0]:null;
-  $('#cards').replaceChildren(...items.map(it=>{
-    const card=document.createElement('article');
-    card.className='card'+(sortAsc&&it.price===cheapest?' cheapest':'');
-    card.innerHTML=
-      (sortAsc&&it.price===cheapest?'<span class="badge">ارزان‌ترین قیمت</span>':'')+
-      (it.image?'<img loading="lazy" alt="" src="'+esc(it.image)+'" onerror="this.remove()">':'')+
-      '<h3>'+esc(it.title)+'</h3>'+
-      '<div class="meta"><span>منبع: '+esc(it.sourceName)+'</span><span>فروشنده: '+esc(it.shop)+'</span>'+
-      (it.city?'<span>شهر: '+esc(it.city)+'</span>':'')+'</div>'+
-      '<div class="price">'+faNum(it.price)+' <small>تومان</small></div>'+
-      '<a class="buy" href="'+esc(it.url)+'" target="_blank" rel="noopener nofollow">مشاهده و خرید</a>';
-    return card;
-  }));
+  $('#cards').replaceChildren(...items.map((it,i)=>productCard(it,i+1,sortAsc&&it.price===cheapest)));
   $('#emptyFiltered').hidden=items.length>0;
+  if(scroll)$('#resultsSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
-['sourceFilter','hideAccessories','newOnly'].forEach(id=>$('#'+id).addEventListener('change',renderResults));
+['sourceFilter','hideAccessories','newOnly'].forEach(id=>$('#'+id).addEventListener('change',()=>renderResults(false)));
 $('#sortBtn').addEventListener('click',()=>{
   sortAsc=!sortAsc;
   $('#sortBtn').textContent=sortAsc?'ارزان‌ترین اول ↓':'گران‌ترین اول ↑';
   $('#sortBtn').setAttribute('aria-pressed',String(!sortAsc));
-  renderResults();
+  renderResults(false);
 });
+function rebuildSourceFilter(){
+  const sel=$('#sourceFilter');const current=sel.value;
+  const seen=new Map();allItems.forEach(i=>seen.set(i.source,i.sourceName));
+  sel.replaceChildren();
+  const all=document.createElement('option');all.value='all';all.textContent='همه منابع';sel.appendChild(all);
+  seen.forEach((name,value)=>{
+    const o=document.createElement('option');o.value=value;o.textContent=name;sel.appendChild(o);
+  });
+  sel.value=[...seen.keys()].includes(current)?current:'all';
+}
 
+/* ===== روند قیمت از جستجوهای ذخیره‌شده ===== */
+const HISTORY_KEY='gheymatyab-price-history';
+function recordHistory(q,minPrice){
+  const hist=store.get(HISTORY_KEY,{});
+  const arr=Array.isArray(hist[norm(q)])?hist[norm(q)]:[];
+  arr.push({q,price:minPrice,at:Date.now()});
+  hist[norm(q)]=arr.slice(-30);
+  store.set(HISTORY_KEY,hist);
+  renderHistory();
+}
+function sparkline(points){
+  const w=560,h=74,pad=8;
+  const prices=points.map(p=>p.price);
+  const min=Math.min(...prices),max=Math.max(...prices),range=(max-min)||1;
+  const coords=points.map((p,i)=>{
+    const x=points.length===1?w/2:pad+(w-2*pad)*i/(points.length-1);
+    const y=h-pad-(h-2*pad)*(p.price-min)/range;
+    return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="نمودار روند قیمت">'
+    +'<polyline points="'+coords+'" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function renderHistory(){
+  const hist=store.get(HISTORY_KEY,{});
+  const entries=Object.values(hist).filter(a=>Array.isArray(a)&&a.length)
+    .sort((a,b)=>b[b.length-1].at-a[a.length-1].at).slice(0,4);
+  const boxEl=$('#historyBox');
+  if(!entries.length){
+    boxEl.innerHTML='<p class="muted no-margin">هنوز جستجویی ذخیره نشده. یک محصول را جستجو کن تا روند قیمتش اینجا ساخته شود.</p>';
+    return;
+  }
+  boxEl.replaceChildren();
+  const wrap=document.createElement('div');wrap.className='spark-wrap';
+  entries.forEach(points=>{
+    const item=document.createElement('div');item.className='spark-item';
+    const h=document.createElement('h3');h.textContent=points[points.length-1].q;
+    item.appendChild(h);
+    if(points.length>=2){
+      const holder=document.createElement('div');holder.innerHTML=sparkline(points);item.appendChild(holder);
+    }
+    const meta=document.createElement('p');meta.className='spark-meta';
+    const first=points[0],last=points[points.length-1];
+    meta.textContent='آخرین ارزان‌ترین قیمت: '+faNum(last.price)+' تومان'
+      +(points.length>=2?'، نسبت به اولین جستجو '+faNum(Math.abs(last.price-first.price))+' تومان '+(last.price<=first.price?'ارزان‌تر':'گران‌تر'):'، برای دیدن روند بعداً دوباره جستجو کن');
+    item.appendChild(meta);wrap.appendChild(item);
+  });
+  boxEl.appendChild(wrap);
+}
+
+/* ===== جستجو ===== */
 async function doSearch(raw){
-  const q=String(raw||'').trim();
+  const q=String(raw||'').trim().slice(0,120);
   if(!q){input.focus();return;}
   currentQuery=q;clearTimeout(debounceTimer);closeSuggestions();saveRecent(q);
   const url=new URL(location.href);url.searchParams.set('q',q);history.replaceState(null,'',url);
   const status=$('#status');
   status.hidden=false;
-  status.innerHTML='<div class="spinner" aria-hidden="true"></div><p>داریم قیمت‌های «'+esc(q)+'» را از فروشگاه‌ها می‌گیریم...</p>';
+  status.replaceChildren();
+  const spinner=document.createElement('div');spinner.className='spinner';spinner.setAttribute('aria-hidden','true');
+  const p=document.createElement('p');p.textContent='داریم قیمت‌های «'+q+'» را از فروشگاه‌ها می‌گیریم...';
+  status.append(spinner,p);
   $('#resultsSection').hidden=true;$('#fallback').hidden=true;
   status.scrollIntoView({behavior:'smooth',block:'center'});
-  const settled=await Promise.allSettled([searchTorob(q),searchDigikala(q)]);
-  allItems=settled.flatMap(r=>r.status==='fulfilled'?r.value:[]);
-  /* de-duplicate same title+price+source */
+  try{
+    allItems=API_BASE?await searchViaApi(q):await searchDirect(q);
+  }catch(e){allItems=[];}
   const seen=new Set();
   allItems=allItems.filter(it=>{const k=it.source+'|'+norm(it.title)+'|'+it.price;if(seen.has(k))return false;seen.add(k);return true;});
   status.hidden=true;
   if(allItems.length){
+    rebuildSourceFilter();
+    recordHistory(q,Math.min(...allItems.map(i=>i.price)));
     renderResults();
-    $('#resultsSection').scrollIntoView({behavior:'smooth',block:'start'});
   }else{
     const fb=$('#fallback');fb.hidden=false;
     $('#fallbackLinks').replaceChildren(...directLinks(q).map(([t,u])=>{
-      const a=document.createElement('a');a.textContent=t;a.href=u;a.target='_blank';a.rel='noopener nofollow';return a;
+      const a=document.createElement('a');a.textContent=t;a.href=u;a.target='_blank';a.rel='noopener noreferrer nofollow';return a;
     }));
     fb.scrollIntoView({behavior:'smooth',block:'center'});
   }
 }
 form.addEventListener('submit',e=>{e.preventDefault();doSearch(input.value);});
 
-/* initial query from URL */
+/* ===== هشدار قیمت و خبرنامه (با تله اسپم) ===== */
+const ALERT_KEY='gheymatyab-alerts';
+function renderAlerts(){
+  const alerts=store.get(ALERT_KEY,[]);
+  $('#alertList').replaceChildren(...alerts.map((a,i)=>{
+    const li=document.createElement('li');
+    const text=document.createElement('span');
+    text.textContent='🔔 '+a.product+'، وقتی به '+faNum(a.price)+' تومان رسید'+(a.contact?' ('+a.contact+')':'');
+    const actions=document.createElement('span');
+    const mail=document.createElement('a');
+    mail.textContent='ارسال با ایمیل';mail.className='text-btn';
+    mail.href='mailto:?subject='+encodeURIComponent('هشدار قیمت '+a.product)
+      +'&body='+encodeURIComponent('قیمت هدف '+a.product+' در قیمت‌یاب: '+a.price+' تومان. '+SITE_URL+'?q='+encodeURIComponent(a.product));
+    const del=document.createElement('button');del.type='button';del.className='text-btn';del.textContent='حذف';
+    del.addEventListener('click',()=>{
+      store.set(ALERT_KEY,store.get(ALERT_KEY,[]).filter((_,j)=>j!==i));renderAlerts();
+    });
+    actions.append(mail,del);li.append(text,actions);return li;
+  }));
+}
+$('#alertForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.querySelector('[name="website"]')?.value)return; /* تله اسپم */
+  const product=$('#alertProduct').value.trim().slice(0,100);
+  const price=num($('#alertPrice').value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const contact=$('#alertContact').value.trim().slice(0,80);
+  if(!product||!price){toast('نام محصول و قیمت هدف را درست بنویس');return;}
+  store.set(ALERT_KEY,[{product,price,contact,at:Date.now()},...store.get(ALERT_KEY,[])].slice(0,30));
+  e.target.reset();renderAlerts();
+  toast('هشدار قیمت روی همین دستگاه ثبت شد 🔔');
+});
+$('#newsletterForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.querySelector('[name="website"]')?.value)return;
+  const email=$('#newsletterEmail').value.trim().slice(0,120);
+  if(!email)return;
+  store.set('gheymatyab-newsletter',email);
+  e.target.reset();
+  toast('ایمیلت روی همین دستگاه ذخیره شد. خبرنامه که راه افتاد خبرت می‌کنیم');
+});
+
+/* ===== نصب اپ، سرویس‌ورکر، حریم خصوصی، آمار ===== */
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();installPrompt=e;$('#installBtn').hidden=false;
+});
+$('#installBtn').addEventListener('click',async()=>{
+  if(!installPrompt)return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;$('#installBtn').hidden=true;
+});
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+(function privacyNotice(){
+  if(store.get('gheymatyab-privacy-ok',false))return;
+  const bar=document.createElement('div');bar.className='compare-tray';bar.style.zIndex='96';
+  const text=document.createElement('span');
+  text.textContent='علاقه‌مندی و جستجوهایت فقط روی همین دستگاه ذخیره می‌شود.';
+  const ok=document.createElement('button');ok.type='button';ok.className='search-btn small';ok.textContent='فهمیدم';
+  ok.addEventListener('click',()=>{store.set('gheymatyab-privacy-ok',true);bar.remove();});
+  bar.append(text,ok);document.body.appendChild(bar);
+})();
+if(ANALYTICS_SRC){
+  const s=document.createElement('script');s.defer=true;s.src=ANALYTICS_SRC;document.head.appendChild(s);
+}
+
+/* ===== شروع ===== */
+renderFavs();renderCompareTray();renderAlerts();renderHistory();
 const initial=new URLSearchParams(location.search).get('q');
-if(initial){input.value=initial;doSearch(initial);}
+if(initial){input.value=initial.slice(0,120);doSearch(initial);}
