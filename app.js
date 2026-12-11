@@ -815,6 +815,9 @@ async function searchViaApi(q){
   });
   if(!items.length&&data?.torob)items.push(...torobItems(data.torob,SOURCE_LABELS[0]));
   if(!items.length&&data?.digikala)items.push(...digikalaItems(data.digikala,SOURCE_LABELS[1]));
+  const cacheKey='pingyou-lastgood:'+norm(q);
+  if(items.length){try{store.set(cacheKey,{at:Date.now(),items:items.slice(0,60)});}catch(e){}}
+  else{const cached=store.get(cacheKey,null);if(cached?.items?.length)return cached.items;}
   return items;
 }
 async function searchDirect(q){
