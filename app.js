@@ -164,8 +164,8 @@ function torobItems(data){
     const title=[it.name1,it.name2].filter(Boolean).join(' ')||pick(it,['name','title','title_fa']);
     const url=pick(it,['web_client_absolute_url','absolute_url','url','link']);
     return title&&price?{
-      title:String(title),price,source:'torob',sourceName:'ترب',
-      shop:pick(it,['shop_name','shopName','seller_name'])||'فروشگاه‌های ترب',
+      title:String(title),price,source:'torob',sourceName:'منبع اول',
+      shop:pick(it,['shop_name','shopName','seller_name'])||'فروشگاه',
       city:pick(it,['city','shop_city'])||'',
       image:pick(it,['image_url','image','img_url'])||'',
       url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):'https://torob.com/search/?query='+encodeURIComponent(title)
@@ -182,8 +182,8 @@ function digikalaItems(data){
     const title=pick(it,['title_fa','title','name']);
     const uri=it.url?.uri||pick(it,['url','link']);
     return title&&price?{
-      title:String(title),price,source:'digikala',sourceName:'دیجی‌کالا',
-      shop:variant.seller?.title||'دیجی‌کالا',city:'',
+      title:String(title),price,source:'digikala',sourceName:'منبع دوم',
+      shop:variant.seller?.title||'فروشگاه',city:'',
       image:it.images?.main?.url?.[0]||pick(it,['image','image_url'])||'',
       url:uri?(String(uri).startsWith('http')?String(uri):'https://www.digikala.com'+uri):'https://www.digikala.com/search/?q='+encodeURIComponent(title)
     }:null;
@@ -208,10 +208,10 @@ let allItems=[],currentQuery='',sortAsc=true;
 function directLinks(q){
   const e=encodeURIComponent(q);
   return [
-    ['جستجو در ترب','https://torob.com/search/?query='+e],
-    ['جستجو در دیجی‌کالا','https://www.digikala.com/search/?q='+e],
-    ['جستجو در ایمالز','https://emalls.ir/search?q='+e],
-    ['جستجو در گوگل شاپینگ','https://www.google.com/search?tbm=shop&q='+e]
+    ['جستجوی جایگزین ۱','https://torob.com/search/?query='+e],
+    ['جستجوی جایگزین ۲','https://www.digikala.com/search/?q='+e],
+    ['جستجوی جایگزین ۳','https://emalls.ir/search?q='+e],
+    ['جستجوی جایگزین ۴','https://www.google.com/search?tbm=shop&q='+e]
   ];
 }
 function visibleItems(){
