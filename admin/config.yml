@@ -3,13 +3,13 @@ backend:
   repo: EmadAttarzadeh/gheymatyab
   branch: main
   # base_url و auth_endpoint باید به سرویس OAuth وصل شوند
-  # (مثلاً Netlify با GitHub OAuth یا decap-cms-github-oauth-provider روی سرور واسط).
-  # تا وقتی تنظیم نشده ورود به پنل کار نمی‌کند. راهنما در README.md است.
+  # (مثلا Netlify با GitHub OAuth یا decap-cms-github-oauth-provider روی سرور واسط).
+  # تا وقتی تنظیم نشده ورود به پنل کار نمی‌کنه. راهنما در README.md هست.
   # base_url: https://your-oauth-provider.example.com
   # auth_endpoint: auth
 
-# گردش کار تحریریه: برای پیش‌نویس و بازبینی قبل از انتشار این خط را فعال کن.
-# در آن حالت هر تغییر اول به صورت درخواست ادغام ثبت می‌شود و بعد از تایید منتشر می‌شود.
+# گردش کار تحریریه: برای پیش‌نویس و بازبینی قبل از انتشار این خط رو فعال کن.
+# تو اون حالت هر تغییر اول به صورت درخواست ادغام ثبت میشه و بعد از تایید منتشر میشه.
 # publish_mode: editorial_workflow
 
 # PingYou پینگ‌یو
@@ -40,13 +40,13 @@ collections:
               - { label: تاریخ انتشار, name: date, widget: datetime }
               - { label: توضیح کوتاه, name: description, widget: text, required: false }
               - { label: تصویر, name: image, widget: image, required: false }
-              - { label: متن مقاله, name: body, widget: markdown, hint: "پاراگراف‌ها را با یک خط خالی جدا کن. تیتر فرعی با ## شروع می‌شود." }
+              - { label: متن مقاله, name: body, widget: markdown, hint: "پاراگراف‌ها رو با یه خط خالی جدا کن. تیتر فرعی با ## شروع میشه." }
 
   - name: deals
-    label: پیشنهادهای ویژه
+    label: پیشنهادای ویژه
     files:
       - name: deals_file
-        label: پیشنهادهای صفحه اصلی
+        label: پیشنهادای صفحه اصلی
         file: content/deals.json
         fields:
           - label: پیشنهادها
@@ -56,8 +56,8 @@ collections:
             fields:
               - { label: عنوان, name: title, widget: string }
               - { label: توضیح, name: note, widget: text, required: false }
-              - { label: برچسب, name: badge, widget: string, required: false, hint: "مثلاً داغ یا پیشنهاد ما" }
-              - { label: عبارت جستجو, name: query, widget: string, hint: "با کلیک روی پیشنهاد همین عبارت جستجو می‌شود" }
+              - { label: برچسب, name: badge, widget: string, required: false, hint: "مثلا داغ یا پیشنهاد ما" }
+              - { label: عبارت جستجو, name: query, widget: string, hint: "با کلیک روی پیشنهاد همین عبارت جستجو میشه" }
 
   - name: categories
     label: دسته‌بندی‌ها
@@ -73,14 +73,14 @@ collections:
             fields:
               - { label: عنوان, name: title, widget: string }
               - { label: زیرعنوان, name: subtitle, widget: string, required: false }
-              - { label: آیکون, name: icon, widget: string, required: false, hint: "یک ایموجی" }
+              - { label: آیکون, name: icon, widget: string, required: false, hint: "یه ایموجی" }
               - { label: عبارت جستجو, name: query, widget: string }
 
   - name: faq
-    label: سوالات پرتکرار
+    label: سوال‌های پرتکرار
     files:
       - name: faq_file
-        label: سوال و جواب‌ها
+        label: سوال و جوابا
         file: content/faq.json
         fields:
           - label: سوال‌ها
@@ -110,7 +110,7 @@ collections:
         fields:
           - { label: عنوان سایت, name: site_title, widget: string }
           - { label: شعار زیر تیتر اصلی, name: tagline, widget: string, required: false }
-          - { label: اطلاعیه بالای سایت, name: announcement, widget: string, required: false, hint: "خالی بماند یعنی اطلاعیه نشان داده نمی‌شود" }
+          - { label: اطلاعیه بالای سایت, name: announcement, widget: string, required: false, hint: "خالی بمونه یعنی اطلاعیه نشون داده نمیشه" }
           - label: جستجوهای پرطرفدار
             name: popular_searches
             widget: list
