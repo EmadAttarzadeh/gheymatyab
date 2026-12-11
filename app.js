@@ -40,7 +40,7 @@ const DEFAULT_FAQ=[
  {question:'چرا اسم فروشگاها رو نشون نمیدین؟',answer:'واسه اینکه مقایسه‌ات فقط روی قیمت و شرایط خرید باشه، نه روی اسم. با دکمه مشاهده و خرید مستقیم به صفحه همون محصول تو فروشگاه میری.'},
  {question:'خرید از خود PingYou انجام میشه؟',answer:'نه. پینگ‌یو فقط مقایسه می‌کنه. خرید و پرداخت تو خود فروشگاه انجام میشه و مسئولیتی بابت سفارش با فروشگاه هست.'},
  {question:'اگه قیمت زنده برنگشت چه کار کنم؟',answer:'بعضی وقتا فروشگاها درخواست مستقیم مرورگر رو می‌بندن. تو اون حالت قیمت ساختگی نشون نمیدیم و لینک مستقیم همون جستجو تو هر فروشگاه رو میدیم.'},
- {question:'علاقه‌مندی و هشدار قیمت کجا ذخیره میشه؟',answer:'فعلا فقط روی همین دستگاه و مرورگر خودت ذخیره میشه و جایی فرستاده نمیشه.'}];
+ {question:'علاقه‌مندی و هشدار قیمت کجا ذخیره میشه؟',answer:'علاقه‌مندیات روی همین دستگاه میمونه. هشدار قیمت با ایمیلت روی سرور PingYou ثبت میشه تا وقتی قیمت به هدفت رسید خبرت کنیم.'}];
 
 /* ===== بارگذاری محتوای مدیریت‌شده از CMS ===== */
 async function loadJSON(path){try{const r=await fetch(path,{cache:'no-cache'});return r.ok?await r.json():null;}catch(e){return null;}}
@@ -924,25 +924,58 @@ function renderAlerts(){
     actions.append(mail,del);li.append(text,actions);return li;
   }));
 }
-$('#alertForm').addEventListener('submit',e=>{
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+async function postJSON(path,body){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const res=await fetch(API_BASE.replace(/\/$/,'')+path,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body),signal:ctrl.signal});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||data.ok===false)throw new Error(data.error||('http '+res.status));
+    return data;
+  }finally{clearTimeout(timer);}
+}
+$('#alertForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(e.target.querySelector('[name="website"]')?.value)return; /* تله اسپم */
   const product=$('#alertProduct').value.trim().slice(0,100);
   const price=num($('#alertPrice').value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
-  const contact=$('#alertContact').value.trim().slice(0,80);
+  const email=$('#alertContact').value.trim().slice(0,120);
   if(!product||!price){toast('نام محصول و قیمت هدف رو درست بنویس');return;}
-  store.set(ALERT_KEY,[{product,price,contact,at:Date.now()},...store.get(ALERT_KEY,[])].slice(0,30));
+  if(!EMAIL_RE.test(email)){toast('یه ایمیل درست بنویس تا هشدار رو بفرستیم');return;}
+  const btn=e.target.querySelector('button[type="submit"]');
+  if(btn){btn.disabled=true;btn.textContent='در حال ثبت...';}
+  let synced=false,emailSent=false;
+  try{
+    const data=await postJSON('/alert',{product,price,email});
+    synced=true;emailSent=data.emailSent===true;
+  }catch(err){synced=false;}
+  store.set(ALERT_KEY,[{product,price,contact:email,synced,at:Date.now()},...store.get(ALERT_KEY,[])].slice(0,30));
   e.target.reset();renderAlerts();
-  toast('هشدار قیمت روی همین دستگاه ثبت شد 🔔');
+  if(btn){btn.disabled=false;btn.textContent='ثبت هشدار';}
+  if(synced&&emailSent)toast('هشدار قیمتت ثبت شد 🔔 ایمیل تایید رو چک کن');
+  else if(synced)toast('هشدار قیمتت ثبت شد، ولی ایمیل تایید فعلا ارسال نشد');
+  else toast('ثبت هشدار روی سرور نشد. اینجا نگهش داشتیم، یه کم بعد دوباره بزن');
 });
-$('#newsletterForm').addEventListener('submit',e=>{
+$('#newsletterForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(e.target.querySelector('[name="website"]')?.value)return;
   const email=$('#newsletterEmail').value.trim().slice(0,120);
-  if(!email)return;
+  if(!EMAIL_RE.test(email)){toast('یه ایمیل درست بنویس');return;}
+  const btn=e.target.querySelector('button[type="submit"]');
+  if(btn){btn.disabled=true;btn.textContent='در حال ثبت...';}
   store.set('pingyou-newsletter',email);
-  e.target.reset();
-  toast('ایمیلت روی همین دستگاه ذخیره شد. خبرنامه که راه افتاد خبرت می‌کنیم');
+  try{
+    const data=await postJSON('/subscribe',{email});
+    e.target.reset();
+    if(data.emailSent===true)toast('عضویتت ثبت شد 🎉 ایمیل تایید رو چک کن');
+    else toast('عضویتت ثبت شد، ولی ایمیل تایید فعلا ارسال نشد');
+  }catch(err){
+    toast('عضویت روی سرور ثبت نشد. ایمیلت رو اینجا نگه داشتیم، یه کم بعد دوباره بزن');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='عضویت';}
+  }
 });
 
 /* ===== نصب اپ، سرویس‌ورکر، حریم خصوصی، آمار ===== */
