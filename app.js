@@ -475,8 +475,20 @@ async function fetchJSON(url,ms=12000){
     return await r.json();
   }finally{clearTimeout(t);}
 }
+const BLOCKED_BUY_HOSTS=['torob.com','emalls.ir','w3.org','schema.org'];
 function exactProductUrl(u){
-  const url=safeUrl(u||'');if(!url)return'';
+  const raw=String(u||'').trim();
+  if(!/^https?:\/\//i.test(raw))return'';
+  let parsed;
+  try{parsed=new URL(raw);}catch(e){return'';}
+  if(!['http:','https:'].includes(parsed.protocol))return'';
+  const host=parsed.hostname.toLowerCase().replace(/\.$/,'');
+  if(!host||host==='localhost'||!host.includes('.'))return'';
+  if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host))return'';
+  if(!/\.[a-z]{2,}$/.test(host))return'';
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(host))return'';
+  if(BLOCKED_BUY_HOSTS.some(blocked=>host===blocked||host.endsWith('.'+blocked)))return'';
+  const url=parsed.href;
   if(/\/search|search\?|skey|tbm=shop|\/shop\?|[?&]q=|\/s\?query=/.test(url))return'';
   return url;
 }
