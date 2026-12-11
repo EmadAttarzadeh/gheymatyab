@@ -12,6 +12,7 @@ backend:
 # در آن حالت هر تغییر اول به صورت درخواست ادغام ثبت می‌شود و بعد از تایید منتشر می‌شود.
 # publish_mode: editorial_workflow
 
+# PingYou پینگ‌یو
 site_url: https://pingyou.ir
 display_url: https://pingyou.ir
 logo_url: https://pingyou.ir/favicon.svg
