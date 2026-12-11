@@ -2,10 +2,10 @@ backend:
   name: github
   repo: EmadAttarzadeh/gheymatyab
   branch: main
-  # base_url و auth_endpoint باید به سرویس OAuth وصل شوند
-  # (مثلا Netlify با GitHub OAuth یا decap-cms-github-oauth-provider روی سرور واسط).
-  # تا وقتی تنظیم نشده ورود به پنل کار نمی‌کنه. راهنما در README.md هست.
-  # base_url: https://your-oauth-provider.example.com
+  # ورود پنل با OAuth گیت‌هاب از راه Worker خود PingYou انجام میشه.
+  # بعد از ساخت GitHub OAuth App و گذاشتن کلیدها به صورت Secret روی Worker،
+  # دو خط زیر رو از کامنت دربیار. راهنمای دقیق قدم‌به‌قدم در ARCHITECTURE.md هست.
+  # base_url: https://gheymatyab-api.freemasonry.workers.dev
   # auth_endpoint: auth
 
 # گردش کار تحریریه: برای پیش‌نویس و بازبینی قبل از انتشار این خط رو فعال کن.
@@ -19,6 +19,7 @@ logo_url: https://pingyou.ir/assets/logo-mark.png
 media_folder: assets/uploads
 public_folder: /assets/uploads
 locale: fa
+show_preview_links: false
 slug:
   encoding: unicode
   clean_accents: true
