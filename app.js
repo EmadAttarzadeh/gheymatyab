@@ -30,15 +30,7 @@ const LOCAL_SUGGEST=[...DEFAULT_POPULAR,
 let popular=[...DEFAULT_POPULAR];
 
 /* ===== داده‌های پیش‌فرض بخش‌ها (اگه فایل محتوا نیاید) ===== */
-const DEFAULT_CATEGORIES=[
- {title:'موبایل',subtitle:'گوشی و تبلت',icon:'📱',query:'گوشی موبایل'},
- {title:'لپ‌تاپ',subtitle:'کامپیوتر و لوازم',icon:'💻',query:'لپ تاپ'},
- {title:'هدفون',subtitle:'ایرپاد و هدست',icon:'🎧',query:'ایرپاد'},
- {title:'تلویزیون',subtitle:'صوتی و تصویری',icon:'📺',query:'تلویزیون'},
- {title:'ساعت هوشمند',subtitle:'گجت پوشیدنی',icon:'⌚',query:'ساعت هوشمند'},
- {title:'بازی',subtitle:'کنسول و دسته',icon:'🎮',query:'کنسول بازی'},
- {title:'خانه و آشپزخانه',subtitle:'لوازم خانگی',icon:'🏠',query:'یخچال فریزر'},
- {title:'زیبایی',subtitle:'مراقبت شخصی',icon:'✨',query:'ریش تراش'}];
+const DEFAULT_CATEGORIES=[{"title": "موبایل", "subtitle": "گوشی و هر چی دور و برشه", "icon": "mobile", "color": "#0b6e4f", "query": "گوشی موبایل", "subs": [{"title": "گوشی موبایل", "query": "گوشی موبایل"}, {"title": "آیفون", "query": "آیفون"}, {"title": "گوشی سامسونگ", "query": "گوشی سامسونگ"}, {"title": "گوشی شیائومی", "query": "گوشی شیائومی"}, {"title": "قاب و کاور گوشی", "query": "قاب و کاور گوشی"}, {"title": "شارژر گوشی", "query": "شارژر گوشی"}, {"title": "کابل شارژ", "query": "کابل شارژ"}, {"title": "هندزفری", "query": "هندزفری"}, {"title": "ایرپاد", "query": "ایرپاد"}, {"title": "ساعت هوشمند", "query": "ساعت هوشمند"}, {"title": "تبلت", "query": "تبلت"}, {"title": "پاوربانک", "query": "پاوربانک"}, {"title": "محافظ صفحه گوشی", "query": "محافظ صفحه گوشی"}]}, {"title": "لپ‌تاپ و کامپیوتر", "subtitle": "لپ‌تاپ، قطعه و لوازمش", "icon": "laptop", "color": "#2563eb", "query": "لپ تاپ", "subs": [{"title": "لپ تاپ", "query": "لپ تاپ"}, {"title": "لپ تاپ گیمینگ", "query": "لپ تاپ گیمینگ"}, {"title": "مک بوک", "query": "مک بوک"}, {"title": "کامپیوتر", "query": "کامپیوتر"}, {"title": "مانیتور", "query": "مانیتور"}, {"title": "کیبورد", "query": "کیبورد"}, {"title": "ماوس", "query": "ماوس"}, {"title": "هارد اکسترنال", "query": "هارد اکسترنال"}, {"title": "فلش مموری", "query": "فلش مموری"}, {"title": "کارت گرافیک", "query": "کارت گرافیک"}, {"title": "رم کامپیوتر", "query": "رم کامپیوتر"}, {"title": "پرینتر", "query": "پرینتر"}, {"title": "مودم", "query": "مودم"}, {"title": "هدفون گیمینگ", "query": "هدفون گیمینگ"}]}, {"title": "صوتی و تصویری", "subtitle": "تلویزیون، صدا و سینما", "icon": "tv", "color": "#7c3aed", "query": "تلویزیون", "subs": [{"title": "تلویزیون", "query": "تلویزیون"}, {"title": "تلویزیون ال جی", "query": "تلویزیون ال جی"}, {"title": "تلویزیون سامسونگ", "query": "تلویزیون سامسونگ"}, {"title": "ساندبار", "query": "ساندبار"}, {"title": "اسپیکر بلوتوثی", "query": "اسپیکر بلوتوثی"}, {"title": "هدفون", "query": "هدفون"}, {"title": "ایرپاد", "query": "ایرپاد"}, {"title": "دوربین عکاسی", "query": "دوربین عکاسی"}, {"title": "پروژکتور", "query": "پروژکتور"}, {"title": "کنسول بازی", "query": "کنسول بازی"}, {"title": "پلی استیشن ۵", "query": "پلی استیشن ۵"}, {"title": "دسته بازی", "query": "دسته بازی"}]}, {"title": "لوازم خانگی", "subtitle": "بزرگ و کوچیک خونه", "icon": "home", "color": "#0891b2", "query": "یخچال فریزر", "subs": [{"title": "یخچال فریزر", "query": "یخچال فریزر"}, {"title": "ماشین لباسشویی", "query": "ماشین لباسشویی"}, {"title": "ماشین ظرفشویی", "query": "ماشین ظرفشویی"}, {"title": "کولر گازی", "query": "کولر گازی"}, {"title": "جاروبرقی", "query": "جاروبرقی"}, {"title": "جارو شارژی", "query": "جارو شارژی"}, {"title": "بخاری", "query": "بخاری"}, {"title": "پنکه", "query": "پنکه"}, {"title": "تصفیه هوا", "query": "تصفیه هوا"}, {"title": "اتو بخار", "query": "اتو بخار"}, {"title": "چرخ خیاطی", "query": "چرخ خیاطی"}]}, {"title": "آشپزخانه", "subtitle": "پخت و پز و دم و دستگاه", "icon": "kitchen", "color": "#ea580c", "query": "قهوه ساز", "subs": [{"title": "قهوه ساز", "query": "قهوه ساز"}, {"title": "اسپرسو ساز", "query": "اسپرسو ساز"}, {"title": "سرخ کن بدون روغن", "query": "سرخ کن بدون روغن"}, {"title": "مایکروویو", "query": "مایکروویو"}, {"title": "غذاساز", "query": "غذاساز"}, {"title": "مخلوط کن", "query": "مخلوط کن"}, {"title": "آبمیوه گیری", "query": "آبمیوه گیری"}, {"title": "کتری برقی", "query": "کتری برقی"}, {"title": "توستر", "query": "توستر"}, {"title": "پلوپز", "query": "پلوپز"}, {"title": "قابلمه", "query": "قابلمه"}, {"title": "سرویس چاقو", "query": "سرویس چاقو"}, {"title": "ظروف آشپزخانه", "query": "ظروف آشپزخانه"}]}, {"title": "زیبایی و سلامت", "subtitle": "مراقبت پوست، مو و بدن", "icon": "beauty", "color": "#db2777", "query": "ریش تراش", "subs": [{"title": "ریش تراش", "query": "ریش تراش"}, {"title": "سشوار", "query": "سشوار"}, {"title": "اتوی مو", "query": "اتوی مو"}, {"title": "ماشین اصلاح", "query": "ماشین اصلاح"}, {"title": "کرم ضد آفتاب", "query": "کرم ضد آفتاب"}, {"title": "عطر مردانه", "query": "عطر مردانه"}, {"title": "عطر زنانه", "query": "عطر زنانه"}, {"title": "لوازم آرایشی", "query": "لوازم آرایشی"}, {"title": "کرم مرطوب کننده", "query": "کرم مرطوب کننده"}, {"title": "مسواک برقی", "query": "مسواک برقی"}, {"title": "ترازو", "query": "ترازو"}, {"title": "ماساژور", "query": "ماساژور"}]}, {"title": "پوشاک", "subtitle": "لباس، کفش و اکسسوری", "icon": "shirt", "color": "#9333ea", "query": "کفش رانینگ", "subs": [{"title": "کفش رانینگ", "query": "کفش رانینگ"}, {"title": "کتونی", "query": "کتونی"}, {"title": "تیشرت", "query": "تیشرت"}, {"title": "شلوار جین", "query": "شلوار جین"}, {"title": "مانتو", "query": "مانتو"}, {"title": "پیراهن مردانه", "query": "پیراهن مردانه"}, {"title": "کیف زنانه", "query": "کیف زنانه"}, {"title": "کوله پشتی", "query": "کوله پشتی"}, {"title": "عینک آفتابی", "query": "عینک آفتابی"}, {"title": "ساعت مچی", "query": "ساعت مچی"}, {"title": "کمربند", "query": "کمربند"}, {"title": "لباس ورزشی", "query": "لباس ورزشی"}]}, {"title": "ورزش و سفر", "subtitle": "تمرین، طبیعت و راه", "icon": "sport", "color": "#16a34a", "query": "دوچرخه", "subs": [{"title": "دوچرخه", "query": "دوچرخه"}, {"title": "تردمیل", "query": "تردمیل"}, {"title": "دمبل", "query": "دمبل"}, {"title": "تشک یوگا", "query": "تشک یوگا"}, {"title": "چادر مسافرتی", "query": "چادر مسافرتی"}, {"title": "کوله کوهنوردی", "query": "کوله کوهنوردی"}, {"title": "کفش کوهنوردی", "query": "کفش کوهنوردی"}, {"title": "چمدان", "query": "چمدان"}, {"title": "توپ فوتبال", "query": "توپ فوتبال"}, {"title": "راکت", "query": "راکت"}, {"title": "مکمل ورزشی", "query": "مکمل ورزشی"}, {"title": "لباس ورزشی", "query": "لباس ورزشی"}]}, {"title": "خودرو و ابزار", "subtitle": "ماشین، موتور و کار فنی", "icon": "car", "color": "#475569", "query": "ابزار برقی", "subs": [{"title": "لاستیک خودرو", "query": "لاستیک خودرو"}, {"title": "باتری خودرو", "query": "باتری خودرو"}, {"title": "ضبط خودرو", "query": "ضبط خودرو"}, {"title": "دوربین دنده عقب", "query": "دوربین دنده عقب"}, {"title": "ابزار برقی", "query": "ابزار برقی"}, {"title": "دریل", "query": "دریل"}, {"title": "آچار", "query": "آچار"}, {"title": "کمپرسور هوا", "query": "کمپرسور هوا"}, {"title": "کلاه موتور", "query": "کلاه موتور"}, {"title": "لوازم موتور", "query": "لوازم موتور"}, {"title": "روغن موتور", "query": "روغن موتور"}, {"title": "جارو فندکی", "query": "جارو فندکی"}]}, {"title": "کتاب و لوازم تحریر", "subtitle": "کتاب، دفتر و هنر", "icon": "book", "color": "#b45309", "query": "کتاب", "subs": [{"title": "کتاب", "query": "کتاب"}, {"title": "کتاب رمان", "query": "کتاب رمان"}, {"title": "لوازم تحریر", "query": "لوازم تحریر"}, {"title": "دفتر", "query": "دفتر"}, {"title": "خودکار", "query": "خودکار"}, {"title": "مداد رنگی", "query": "مداد رنگی"}, {"title": "کیف مدرسه", "query": "کیف مدرسه"}, {"title": "ماشین حساب", "query": "ماشین حساب"}, {"title": "چاپگر", "query": "چاپگر"}, {"title": "لوازم نقاشی", "query": "لوازم نقاشی"}, {"title": "کتاب کودک", "query": "کتاب کودک"}, {"title": "تقویم", "query": "تقویم"}]}, {"title": "اسباب‌بازی و کودک", "subtitle": "بازی، نوزاد و بچه‌ها", "icon": "toy", "color": "#e11d48", "query": "اسباب بازی", "subs": [{"title": "اسباب بازی", "query": "اسباب بازی"}, {"title": "لگو", "query": "لگو"}, {"title": "عروسک", "query": "عروسک"}, {"title": "ماشین کنترلی", "query": "ماشین کنترلی"}, {"title": "کالسکه", "query": "کالسکه"}, {"title": "صندلی کودک", "query": "صندلی کودک"}, {"title": "پوشک بچه", "query": "پوشک بچه"}, {"title": "شیشه شیر", "query": "شیشه شیر"}, {"title": "لباس بچه", "query": "لباس بچه"}, {"title": "دوچرخه کودک", "query": "دوچرخه کودک"}, {"title": "بازی فکری", "query": "بازی فکری"}, {"title": "پازل", "query": "پازل"}]}, {"title": "خوراکی و سوپرمارکت", "subtitle": "خوراکی و نیاز روزانه", "icon": "basket", "color": "#65a30d", "query": "قهوه", "subs": [{"title": "قهوه", "query": "قهوه"}, {"title": "چای", "query": "چای"}, {"title": "عسل", "query": "عسل"}, {"title": "روغن زیتون", "query": "روغن زیتون"}, {"title": "شکلات", "query": "شکلات"}, {"title": "آجیل", "query": "آجیل"}, {"title": "برنج", "query": "برنج"}, {"title": "زعفران", "query": "زعفران"}, {"title": "مواد شوینده", "query": "مواد شوینده"}, {"title": "شامپو", "query": "شامپو"}, {"title": "دستمال کاغذی", "query": "دستمال کاغذی"}, {"title": "غذای حیوانات", "query": "غذای حیوانات"}]}];
 const DEFAULT_DEALS=[
  {title:'آیفون ۱۶ پرو مکس',note:'پرجستجوترین گوشی این روزها، قبل خرید ارزون‌ترین رو ببین',badge:'داغ',query:'آیفون ۱۶ پرو مکس'},
  {title:'گوشی سامسونگ A55',note:'میان‌رده محبوب با اختلاف قیمت زیاد بین فروشگاها',badge:'پیشنهاد ما',query:'گوشی سامسونگ A55'},
@@ -65,15 +57,67 @@ loadJSON('content/deals.json').then(d=>renderDeals(Array.isArray(d?.deals)&&d.de
 loadJSON('content/faq.json').then(d=>renderFaq(Array.isArray(d?.faq)&&d.faq.length?d.faq:DEFAULT_FAQ));
 loadJSON('content/blog.json').then(d=>renderBlog(Array.isArray(d?.posts)?d.posts:[]));
 
+/* آیکون‌های گرافیکی دسته‌ها، طراحی اصل با خط ساده */
+const CAT_ICONS={
+ mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+ laptop:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19l-1.8-3.5H4.3Z"/>',
+ tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>',
+ home:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+ kitchen:'<path d="M4 10h16v3a8 8 0 0 1-16 0Z"/><path d="M2.5 10h19M9 6c0-1.5 6-1.5 6 0M12 21v-1"/>',
+ beauty:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/>',
+ shirt:'<path d="M8 4 3 8l3 3 2-1v10h8V10l2 1 3-3-5-4a4 4 0 0 1-8 0Z"/>',
+ sport:'<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+ car:'<path d="M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 16"/><path d="M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/><path d="M9.3 18h5.4"/>',
+ book:'<path d="M5 3.5h13A1.5 1.5 0 0 1 19.5 5v15.5H6.5A1.5 1.5 0 0 1 5 19Z"/><path d="M5 19a1.5 1.5 0 0 1 1.5-1.5H19.5"/>',
+ toy:'<rect x="3.5" y="12" width="8" height="8" rx="1.5"/><rect x="12.5" y="12" width="8" height="8" rx="1.5"/><rect x="8" y="3.5" width="8" height="8" rx="1.5"/>',
+ basket:'<path d="M4 9h16l-1.6 10a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="M8 9l3.5-5.5M16 9l-3.5-5.5M9 13v4M12 13v4M15 13v4"/>'};
+function catIcon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
+  svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+  svg.innerHTML=CAT_ICONS[name]||CAT_ICONS.basket;
+  return svg;
+}
 function renderCategories(cats){
-  $('#categoryGrid').replaceChildren(...cats.slice(0,12).map(c=>{
-    const b=document.createElement('button');b.type='button';b.className='cat';
-    const ic=document.createElement('span');ic.className='ic';ic.setAttribute('aria-hidden','true');ic.textContent=c.icon||'🛒';
+  const grid=$('#categoryGrid');
+  grid.replaceChildren(...cats.slice(0,12).map((c,i)=>{
+    const card=document.createElement('div');card.className='cat-card';
+    card.style.setProperty('--cat',c.color||'var(--brand)');
+    const head=document.createElement('button');head.type='button';head.className='cat';
+    head.setAttribute('aria-expanded','false');
+    head.setAttribute('aria-controls','catSubs'+i);
+    const ic=document.createElement('span');ic.className='ic';ic.appendChild(catIcon(c.icon));
+    const tx=document.createElement('span');tx.className='cat-text';
     const t=document.createElement('b');t.textContent=c.title||'';
     const s=document.createElement('small');s.textContent=c.subtitle||'';
-    b.append(ic,t,s);
-    b.addEventListener('click',()=>{input.value=c.query||c.title;doSearch(c.query||c.title);});
-    return b;
+    tx.append(t,s);
+    const arrow=document.createElement('span');arrow.className='cat-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='⌄';
+    head.append(ic,tx,arrow);
+    const panel=document.createElement('div');panel.className='cat-subs';panel.id='catSubs'+i;panel.hidden=true;
+    const subs=Array.isArray(c.subs)?c.subs:[];
+    const all=document.createElement('button');all.type='button';all.className='sub-chip all';
+    all.textContent='همه '+(c.title||'');
+    all.addEventListener('click',()=>{input.value=c.query||c.title;doSearch(c.query||c.title);});
+    panel.appendChild(all);
+    subs.forEach(sub=>{
+      const title=typeof sub==='string'?sub:(sub&&sub.title)||'';
+      const query=typeof sub==='string'?sub:(sub&&sub.query)||title;
+      if(!title)return;
+      const chip=document.createElement('button');chip.type='button';chip.className='sub-chip';
+      chip.textContent=title;
+      chip.addEventListener('click',()=>{input.value=query;doSearch(query);});
+      panel.appendChild(chip);
+    });
+    head.addEventListener('click',()=>{
+      const open=panel.hidden;
+      grid.querySelectorAll('.cat-subs').forEach(p=>{p.hidden=true;});
+      grid.querySelectorAll('.cat').forEach(b=>b.setAttribute('aria-expanded','false'));
+      grid.querySelectorAll('.cat-card').forEach(x=>x.classList.remove('open'));
+      if(open){panel.hidden=false;head.setAttribute('aria-expanded','true');card.classList.add('open');}
+    });
+    card.append(head,panel);
+    return card;
   }));
 }
 function renderDeals(deals){
