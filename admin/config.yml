@@ -77,10 +77,12 @@ collections:
                 name: icon
                 widget: select
                 required: false
-                options: [mobile, laptop, tv, home, kitchen, beauty, shirt, sport, car, book, toy, basket]
+                options: [mobile, laptop, tv, home, kitchen, beauty, shirt, sport, car, book, toy, basket, watch, gamepad, paw, flower, gem, medical, factory, palette, chip, sofa, building, music]
                 hint: "یکی از آیکون‌های آماده سایت رو انتخاب کن"
               - { label: رنگ دسته, name: color, widget: color, required: false, allowInput: true }
               - { label: عبارت جستجو, name: query, widget: string }
+              - { label: رتبه وسط صفحه, name: rank, widget: number, required: false, hint: "۱ تا ۱۲ یعنی توی پرجستجوترینای وسط صفحه میاد. خالی یعنی فقط توی منوی بالا" }
+              - { label: نشان محبوبیت, name: badge, widget: string, required: false }
               - label: زیرمجموعه‌ها
                 name: subs
                 widget: list
