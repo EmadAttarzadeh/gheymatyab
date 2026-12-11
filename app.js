@@ -398,10 +398,63 @@ input.addEventListener('keydown',e=>{
 });
 
 /* ===== منابع قیمت (نام منبع هرگز به کاربر نشان داده نمیشه) ===== */
-const ACCESSORY=['بند ساعت','مچ بند','مچ‌بند','بند سیلیکونی','بند چرمی','بند فلزی','بند','کابل','قاب','کاور','گلس','محافظ صفحه','محافظ','شارژر','آداپتور','هولدر','پایه نگهدارنده','کیف','برچسب','استیکر','باتری','تاچ و ال سی دی','ال سی دی','قطعه یدکی','فریم','شیشه محافظ','هندزفری سیمی','داک شارژ','استند'];
+const ACCESSORY=['بند ساعت','بند سیلیکونی','بند چرمی','بند فلزی','بند','کابل','قاب','کاور','گلس','محافظ صفحه','محافظ لنز','محافظ','شارژر','آداپتور','هولدر','پایه نگهدارنده','کیف','برچسب','استیکر','باتری','تاچ و ال سی دی','ال سی دی','قطعه یدکی','فریم','شیشه محافظ','شیشه','داک شارژ','استند','لنز محافظ','کانکتور','مبدل','فلت','بازر','برد شارژ','برد','بلندگو','سنسور','سوکت','درگاه شارژ','خشاب سیم','درب پشت','شاسی','قطعه','لوازم جانبی','اکسسوری','کیت تعمیر','ابزار تعمیر','موتور ویبره','سیم کارت خوان'];
+const PRODUCT_TYPES=['گوشی','موبایل','ساعت هوشمند','مچ بند هوشمند','مچ‌بند هوشمند','لپ تاپ','لپ‌تاپ','تبلت','هدفون','ایرپاد','هندزفری','تلویزیون','یخچال','ماشین لباسشویی','کنسول','دوربین','اسپیکر','مانیتور','کیبورد','ماوس'];
 function isAccessory(title){
-  const t=' '+norm(title).replace(/قابلیت/g,'')+' ';
-  return ACCESSORY.some(a=>t.includes(norm(a)));
+  const t=norm(title).replace(/قابلیت/g,'');
+  const words=t.split(' ');
+  const head=words.slice(0,4).join(' ');
+  const hasAcc=ACCESSORY.some(a=>t.includes(norm(a)));
+  if(!hasAcc)return false;
+  /* خود محصوله و فقط توی توضیحش از بند یا قاب گفته، مثلا ساعت هوشمند با بند سیلیکونی */
+  const startsProduct=PRODUCT_TYPES.some(p=>t.startsWith(norm(p)));
+  if(startsProduct&&!t.includes('مناسب برای')&&!t.includes('مناسب جهت'))return false;
+  /* وسیله جانبی اول عنوان اومده، مثلا بند سیلیکونی ساعت یا قاب گوشی */
+  if(ACCESSORY.some(a=>head.includes(norm(a))))return true;
+  if(t.includes('مناسب'))return true;
+  if(!PRODUCT_TYPES.some(p=>t.includes(norm(p))))return true;
+  return false;
+}
+/* ===== امتیاز ربط نتیجه به جستجو ===== */
+const TOKEN_ALIASES={poco:['پوکو'],xiaomi:['شیائومی'],samsung:['سامسونگ'],iphone:['آیفون','ايفون'],apple:['اپل'],galaxy:['گلکسی'],redmi:['ردمی'],watch:['ساعت'],band:['بند'],pro:['پرو'],ultra:['اولترا'],plus:['پلاس'],max:['مکس'],lite:['لایت'],mini:['مینی'],x:['ایکس'],a:['ای']};
+function tokenVariants(token){
+  const out=new Set([token]);
+  (TOKEN_ALIASES[token]||[]).forEach(v=>out.add(v));
+  Object.entries(TOKEN_ALIASES).forEach(([k,vs])=>{if(vs.includes(token))out.add(k);});
+  /* مدل‌هایی مثل x7 به شکل ایکس ۷ و ایکس7 هم نوشته میشن */
+  const m=token.match(/^([a-z]+)(\d+)$/);
+  if(m){out.add(m[1]+' '+m[2]);(TOKEN_ALIASES[m[1]]||[]).forEach(v=>{out.add(v+' '+m[2]);out.add(v+m[2]);});}
+  return [...out];
+}
+function relevance(title,query){
+  const t=' '+norm(title).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))+' ';
+  const q=norm(query).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const tokens=q.split(' ').filter(w=>w.length>1||/\d/.test(w));
+  const queryIsAccessory=isAccessory(query)||ACCESSORY.some(a=>q.includes(norm(a)));
+  const accessory=!queryIsAccessory&&isAccessory(title);
+  let score=0,matched=0;
+  tokens.forEach(token=>{
+    const hit=tokenVariants(token).some(v=>t.includes(v));
+    if(hit){matched++;score+=/\d/.test(token)?30:15;}
+  });
+  if(q&&t.includes(q))score+=50;
+  if(PRODUCT_TYPES.some(p=>q.includes(norm(p))&&t.includes(norm(p))))score+=10;
+  /* مدل دیگه‌ای از همون برند، مثلا Poco C81 وقتی کاربر x7 خواسته */
+  const modelTokens=tokens.filter(w=>/\d/.test(w));
+  const missingModel=modelTokens.some(w=>!tokenVariants(w).some(v=>t.includes(v)));
+  /* نسخه دیگه همون مدل، مثلا X7 Pro وقتی کاربر فقط x7 خواسته */
+  const variantWords=['pro','پرو','ultra','اولترا','plus','پلاس','max','مکس','lite','لایت','mini','مینی','fe'];
+  const extraVariant=variantWords.some(v=>t.includes(' '+v+' ')||t.includes(' '+v+'|'))&&!variantWords.some(v=>q.includes(v));
+  let tier;
+  if(accessory)tier=4;
+  else if(tokens.length&&matched===tokens.length&&!extraVariant)tier=0;
+  else if(tokens.length&&matched===tokens.length)tier=1;
+  else if(matched>=Math.ceil(tokens.length/2)&&!missingModel)tier=2;
+  else if(matched>0)tier=3;
+  else tier=4;
+  if(accessory)score-=100;
+  if(extraVariant)score-=8;
+  return {tier,score,accessory};
 }
 const USED=['کارکرده','دست دوم','دست‌دوم','استوک'];
 const SOURCE_LABELS=['منبع اول','منبع دوم','منبع سوم','منبع چهارم','منبع پنجم','منبع ششم'];
@@ -451,9 +504,9 @@ function cleanItem(it,source,sourceName){
   };
 }
 function torobItems(data,sourceName){
-  const arr=data?.results||data?.data?.results||data?.products
-    ||data?.nextData?.props?.pageProps?.products
-    ||data?.props?.pageProps?.products||[];
+  const arr=[data?.results,data?.data?.results,data?.products,
+    data?.nextData?.props?.pageProps?.products,
+    data?.props?.pageProps?.products].find(a=>Array.isArray(a)&&a.length)||[];
   if(!Array.isArray(arr))return[];
   return arr.map(it=>{
     const title=it.name1||pick(it,['name','title','title_fa']);
@@ -771,11 +824,13 @@ function visibleItems(){
   const newOnly=$('#newOnly').checked;
   const items=allItems.filter(it=>
     (src==='all'||it.source===src)&&
-    (!hideAcc||!isAccessory(it.title))&&
+    (!hideAcc||!relevance(it.title,currentQuery).accessory)&&
     exactProductUrl(it.url||'')&&
     (!newOnly||!USED.some(u=>norm(it.title).includes(norm(u))))
   );
-  items.sort((a,b)=>sortAsc?a.price-b.price:b.price-a.price);
+  /* اول خود محصول و مرتبط‌ترینا، بعد ارزون‌ترین توی هر سطح. وسایل جانبی همیشه آخرن */
+  items.forEach(it=>{const r=relevance(it.title,currentQuery);it._tier=r.tier;it._score=r.score;it._accessory=r.accessory;});
+  items.sort((a,b)=>a._tier-b._tier||(sortAsc?a.price-b.price:b.price-a.price)||b._score-a._score);
   return items;
 }
 function renderResults(scroll=true){
@@ -784,8 +839,12 @@ function renderResults(scroll=true){
   $('#resultsSection').hidden=false;
   $('#resultsTitle').textContent='قیمتای «'+currentQuery+'»';
   const sources=[...new Set(allItems.map(i=>i.sourceName))].join(' و ');
-  $('#resultsMeta').textContent=faNum(items.length)+' نتیجه از '+sources+'، مرتب‌شده از '+(sortAsc?'ارزون‌ترین':'گرون‌ترین');
-  const prices=items.map(i=>i.price).sort((a,b)=>a-b);
+  $('#resultsMeta').textContent=faNum(items.length)+' نتیجه از '+sources+'، اول خود محصول و مرتبط‌ترینا، بعد '+(sortAsc?'ارزون‌ترین':'گرون‌ترین');
+  /* خلاصه قیمت از خود محصول حساب میشه، نه وسایل جانبی */
+  const tier0=/\d/.test(currentQuery)?items.filter(i=>!i._accessory&&i._tier===0):[];
+  const exactItems=tier0.length?tier0:items.filter(i=>!i._accessory&&i._tier<=1);
+  const mainItems=exactItems.length?exactItems:items.filter(i=>!i._accessory);
+  const prices=(mainItems.length?mainItems:items).map(i=>i.price).sort((a,b)=>a-b);
   const summary=$('#summary');summary.replaceChildren();
   if(prices.length){
     const median=prices[Math.floor(prices.length/2)];
