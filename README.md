@@ -1,4 +1,4 @@
-# قیمت‌یاب — gheymatyab.cv
+# قیمت‌یاب — pingyou.ir
 
 سایت مستقل و سبک مقایسه قیمت. استاتیک است، وردپرس ندارد و برای GitHub Pages با دامنه اختصاصی آماده است. پنل مدیریت محتوا با Decap CMS در مسیر `/admin/` است و فقط همان‌جا لود می‌شود، پس سرعت سایت اصلی کم نمی‌شود.
 
@@ -6,7 +6,7 @@
 
 - `index.html` و `styles.css` و `app.js` — خود سایت
 - `404.html` و `manifest.webmanifest` و `robots.txt` و `sitemap.xml`
-- `CNAME` — شامل `gheymatyab.cv`
+- `CNAME` — شامل `pingyou.ir`
 - `admin/index.html` و `admin/config.yml` — پنل Decap CMS
 - `content/settings.json` — تنظیمات سایت و جستجوهای پرطرفدار که سایت زنده می‌خواند
 - `content/pages/` و `content/blog/` — صفحه‌ها و نوشته‌های وبلاگ
@@ -16,7 +16,7 @@
 
 1. این پوشه را در ریپوی `EmadAttarzadeh/gheymatyab` روی شاخه `main` بگذار.
 2. در GitHub برو به Settings و بعد Pages و منبع را روی شاخه `main` و پوشه ریشه بگذار.
-3. در بخش Custom domain مقدار `gheymatyab.cv` را وارد کن. فایل `CNAME` همین کار را هم می‌کند.
+3. در بخش Custom domain مقدار `pingyou.ir` را وارد کن. فایل `CNAME` همین کار را هم می‌کند.
 4. بعد از درست شدن DNS گزینه Enforce HTTPS را فعال کن.
 
 ## DNS در ola.cv
@@ -34,7 +34,7 @@
 
 ## پنل مدیریت Decap CMS
 
-آدرس پنل `https://gheymatyab.cv/admin/` است. از آنجا می‌شود صفحه، نوشته وبلاگ، تنظیمات سایت و جستجوهای پرطرفدار را ویرایش کرد. هر ذخیره یک کامیت در ریپوی GitHub می‌سازد و GitHub Pages سایت را دوباره منتشر می‌کند.
+آدرس پنل `https://pingyou.ir/admin/` است. از آنجا می‌شود صفحه، نوشته وبلاگ، تنظیمات سایت و جستجوهای پرطرفدار را ویرایش کرد. هر ذخیره یک کامیت در ریپوی GitHub می‌سازد و GitHub Pages سایت را دوباره منتشر می‌کند.
 
 ### ورود به پنل هنوز نیاز به تنظیم OAuth دارد
 
