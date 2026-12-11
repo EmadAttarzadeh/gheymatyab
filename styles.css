@@ -148,6 +148,10 @@ html[data-theme="dark"] .tool-btn.on{background:#33121c}
 .card:not(:has(img)) h3{margin-top:30px}
 .meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .meta .verified{color:var(--brand);font-weight:700}
+.shop-line{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.shop-name{color:var(--text);font-weight:800}
+.verified-badge{display:inline-flex;align-items:center;gap:2px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;line-height:1.7;white-space:nowrap}
+.detail-shop-line{font-size:15px}
 .price{margin-top:auto;font-size:23px;font-weight:900;color:var(--brand);line-height:1.4}
 .price small{font-size:13px;font-weight:500;color:var(--muted)}
 .buy{display:block;text-align:center;background:var(--brand);color:#fff;text-decoration:none;font-weight:800;border-radius:13px;padding:11px;transition:filter .15s;min-height:48px}
