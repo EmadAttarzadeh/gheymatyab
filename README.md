@@ -35,7 +35,7 @@
 
 ## انتشار و DNS
 
-سایت روی ریپوی `EmadAttarzadeh/gheymatyab` شاخه `main` و GitHub Pages است. دامنه `pingyou.ir` با نیم‌سرورهای WebRamz و رکوردهای A گیت‌هاب و CNAME برای `www` وصل شده است. بعد از صدور گواهی، گزینه Enforce HTTPS در تنظیمات Pages فعال شود.
+سایت روی ریپوی PingYou شاخه `main` و GitHub Pages است. دامنه `pingyou.ir` با نیم‌سرورهای WebRamz و رکوردهای A گیت‌هاب و CNAME برای `www` وصل شده است. بعد از صدور گواهی، گزینه Enforce HTTPS در تنظیمات Pages فعال شود.
 
 ## پنل مدیریت Decap CMS
 
