@@ -466,9 +466,96 @@ $('#compareOpen').addEventListener('click',()=>{
     td.appendChild(buyLink(i));tr.appendChild(td);
   });
   table.appendChild(tr);wrap.appendChild(table);
-  $('#modalBody').replaceChildren(wrap);
+  const tabs=document.createElement('div');tabs.className='compare-tabs';tabs.setAttribute('role','tablist');
+  const priceTab=document.createElement('button');priceTab.type='button';priceTab.textContent='قیمت';priceTab.className='tab-btn on';priceTab.setAttribute('role','tab');
+  const specsTab=document.createElement('button');specsTab.type='button';specsTab.textContent='مشخصات فنی';specsTab.className='tab-btn';specsTab.setAttribute('role','tab');
+  tabs.append(priceTab,specsTab);
+  const specsPane=document.createElement('div');specsPane.hidden=true;
+  let specsLoaded=false;
+  const showTab=which=>{
+    priceTab.classList.toggle('on',which==='price');
+    specsTab.classList.toggle('on',which==='specs');
+    wrap.hidden=which!=='price';specsPane.hidden=which!=='specs';
+    if(which==='specs'&&!specsLoaded){specsLoaded=true;renderSpecsTab(specsPane,items);}
+  };
+  priceTab.addEventListener('click',()=>showTab('price'));
+  specsTab.addEventListener('click',()=>showTab('specs'));
+  $('#modalBody').replaceChildren(tabs,wrap,specsPane);
   openModal('مقایسه محصول‌ها');
 });
+
+/* ===== مشخصات فنی مقایسه ===== */
+const SPEC_LABELS={display:'نمایشگر',screen:'نمایشگر',chipset:'پردازنده',cpu:'پردازنده',ram:'حافظه رم',memory:'حافظه رم',storage:'حافظه داخلی',camera:'دوربین',main_camera:'دوربین اصلی',selfie:'دوربین سلفی',battery:'باتری',weight:'وزن',os:'سیستم عامل',dimensions:'ابعاد',resolution:'وضوح تصویر',refresh_rate:'نرخ نوسازی',charging:'شارژ',network:'شبکه',sim:'سیم کارت',brand:'برند',model:'مدل',release:'سال عرضه',gpu:'پردازنده گرافیکی',sensors:'حسگرها',water_resistance:'مقاومت در برابر آب',colors:'رنگ ها'};
+function specsFromTitle(title){
+  const t=faDigits(title);const out={};
+  const ram=t.match(/(?:رم|RAM)\s*([0-9]+)\s*(?:گیگ|GB)/i)||t.match(/([0-9]+)\s*\/\s*([0-9]+)\s*(?:گیگ|GB)/i);
+  if(ram)out['حافظه رم']=ram[1]+' گیگابایت';
+  const st=t.match(/(?:حافظه|ظرفیت)\s*([0-9]+)\s*(?:گیگ|GB|ترابایت|TB)/i)||t.match(/([0-9]+)\s*(?:گیگابایت|GB)\b/i);
+  if(st)out['حافظه داخلی']=st[1]+' گیگابایت';
+  if(/5G/i.test(t))out['شبکه']='5G';
+  return out;
+}
+function normalizeSpecs(data){
+  if(!data||typeof data!=='object')return{};
+  let raw=data.specs||data.specifications||data;
+  if(Array.isArray(data.items)){raw={};data.items.forEach(x=>{if(x&&(x.label||x.name))raw[x.label||x.name]=x.value??x.text??'';});}
+  if(Array.isArray(data.products)&&data.products[0])return normalizeSpecs(data.products[0]);
+  if(Array.isArray(raw)){const o={};raw.forEach(x=>{if(x&&(x.label||x.name))o[x.label||x.name]=x.value??x.text??'';});raw=o;}
+  const out={};
+  Object.entries(raw||{}).forEach(([k,v])=>{
+    if(v==null||typeof v==='object')return;
+    const label=SPEC_LABELS[String(k).toLowerCase()]||k;
+    if(['sources','source','query','title','name'].includes(String(k).toLowerCase()))return;
+    out[label]=String(v).slice(0,160);
+  });
+  return out;
+}
+async function fetchSpecs(it){
+  try{
+    const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/specs?q='+encodeURIComponent(it.title),15000);
+    const specs=normalizeSpecs(data);
+    if(Object.keys(specs).length)return{specs,fromTitle:false};
+  }catch(e){}
+  return{specs:specsFromTitle(it.title),fromTitle:true};
+}
+async function renderSpecsTab(container,items){
+  container.replaceChildren();
+  const note=document.createElement('p');note.className='specs-note';
+  note.textContent='مشخصات از منابع معتبر داخلی و خارجی بررسی می‌شود.';
+  const loading=document.createElement('p');loading.textContent='مشخصات در حال بارگذاری از منابع...';
+  container.append(note,loading);
+  const results=await Promise.all(items.map(fetchSpecs));
+  const keys=[...new Set(results.flatMap(r=>Object.keys(r.specs)))];
+  container.replaceChildren(note);
+  if(!keys.length){
+    const p=document.createElement('p');
+    p.textContent='مشخصات فنی این محصول‌ها هنوز از منابع برنگشته. کمی بعد دوباره امتحان کن.';
+    container.appendChild(p);return;
+  }
+  if(results.some(r=>r.fromTitle)){
+    const warn=document.createElement('p');warn.className='specs-note';
+    warn.textContent='بخشی از مشخصات فعلاً از عنوان محصول خوانده شده و برچسب دارد. مشخصات کامل از منابع در حال آماده سازی است.';
+    container.appendChild(warn);
+  }
+  const wrap=document.createElement('div');wrap.className='table-scroll';
+  const table=document.createElement('table');table.className='compare-table specs-table';
+  const head=document.createElement('tr');
+  const th0=document.createElement('th');th0.textContent='مشخصه';head.appendChild(th0);
+  items.forEach(it=>{const th=document.createElement('th');th.textContent=it.title;head.appendChild(th);});
+  table.appendChild(head);
+  keys.forEach(k=>{
+    const tr=document.createElement('tr');
+    const th=document.createElement('th');th.textContent=k;tr.appendChild(th);
+    results.forEach(r=>{
+      const td=document.createElement('td');
+      td.textContent=r.specs[k]?(r.specs[k]+(r.fromTitle?' (از عنوان)':'')):'—';
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+  wrap.appendChild(table);container.appendChild(wrap);
+}
+
 function productCard(it,rank,cheapest){
   const card=document.createElement('article');
   card.className='card'+(cheapest?' cheapest':'');
