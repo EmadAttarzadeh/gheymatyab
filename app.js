@@ -3,7 +3,7 @@
    وقتی آدرس سرور واسط آماده شد فقط همین یک خط را پر کن.
    مثال: const API_BASE='https://gheymatyab-api.example.workers.dev';
    خالی باشد یعنی تلاش مستقیم از مرورگر و در صورت خطا نمایش لینک جایگزین. */
-const API_BASE='';
+const API_BASE='https://gheymatyab-api.freemasonry.workers.dev';
 const SITE_URL='https://pingyou.ir/';
 /* آمار بازدید حریم‌خصوصی‌محور: پیش‌فرض خاموش است. برای فعال کردن آدرس اسکریپت آمار را اینجا بگذار. */
 const ANALYTICS_SRC='';
@@ -267,7 +267,7 @@ input.addEventListener('keydown',e=>{
 });
 
 /* ===== منابع قیمت (نام منبع هرگز به کاربر نشان داده نمی‌شود) ===== */
-const ACCESSORY=['قاب','کاور','گلس','محافظ صفحه','محافظ لنز','بند ساعت','کیف گوشی','برچسب','استیکر'];
+const ACCESSORY=['قاب','کاور','گلس','محافظ','بند ساعت','کیف','برچسب','استیکر','باتری گوشی','تاچ و ال سی دی','شارژر','کابل شارژ','هندزفری سیمی'];
 const USED=['کارکرده','دست دوم','دست‌دوم','استوک'];
 const SOURCE_LABELS=['منبع اول','منبع دوم','منبع سوم','منبع چهارم','منبع پنجم','منبع ششم'];
 function num(v){const n=Number(String(v??'').replace(/[^0-9.]/g,''));return Number.isFinite(n)&&n>0?n:null;}
@@ -282,28 +282,63 @@ async function fetchJSON(url,ms=12000){
 }
 function cleanItem(it,source,sourceName){
   if(!it||!it.title||!num(it.price))return null;
+  let shop=String(it.shop||'فروشگاه تاییدشده').slice(0,80);
+  if(HIDDEN_NAMES.some(n=>shop.includes(n)))shop='فروشگاه تاییدشده';
+  let title=String(it.title).slice(0,220);
+  HIDDEN_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
-    title:String(it.title).slice(0,220),price:Math.round(num(it.price)),
+    title,price:Math.round(num(it.price)),
     source,sourceName,
-    shop:String(it.shop||'فروشگاه تاییدشده').slice(0,80),
+    shop,
     city:String(it.city||'').slice(0,40),
     image:safeUrl(it.image||''),
     url:safeUrl(it.url||'')||'#'
   };
 }
 function torobItems(data,sourceName){
-  const arr=data?.results||data?.data?.results||data?.products||[];
+  const arr=data?.results||data?.data?.results||data?.products
+    ||data?.nextData?.props?.pageProps?.products
+    ||data?.props?.pageProps?.products||[];
   if(!Array.isArray(arr))return[];
   return arr.map(it=>{
-    const title=[it.name1,it.name2].filter(Boolean).join(' ')||pick(it,['name','title','title_fa']);
+    const title=it.name1||pick(it,['name','title','title_fa']);
     const url=pick(it,['web_client_absolute_url','absolute_url','url','link']);
+    const city=it.delivery_city_name&&it.delivery_city_name!=='None'?it.delivery_city_name:pick(it,['city','shop_city']);
     return cleanItem({
       title,price:pick(it,['price','min_price','price_min','selling_price']),
-      shop:pick(it,['shop_name','shopName','seller_name']),city:pick(it,['city','shop_city']),
+      shop:pick(it,['shop_name','shopName','seller_name','shop_text']),city,
       image:pick(it,['image_url','image','img_url']),
       url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):''
     },'s1',sourceName);
   }).filter(Boolean);
+}
+/* منابع HTML سرور واسط: متن صفحه به شکل «عنوان / قیمت / مشاهده فروشندگان» است */
+const faDigits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const HIDDEN_NAMES=['ترب','دیجی‌کالا','دیجی کالا','ایمالز','باسلام','گوگل','بینگ','اسنپ شاپ','اسنپ‌شاپ'];
+function htmlItems(data,source,sourceName){
+  if(!data||typeof data.text!=='string')return[];
+  const lines=data.text.split('\n').map(s=>s.trim()).filter(Boolean);
+  const items=[];
+  for(let i=1;i<lines.length;i++){
+    const priceLine=faDigits(lines[i]).replace(/[,٬٫\s]/g,'');
+    if(!/^[0-9]{5,}$/.test(priceLine))continue;
+    const title=lines[i-1];
+    if(!title||title.length<8||title.length>220)continue;
+    if(/مشاهده فروشندگان|خرید از|هیچ موردی|ترتیب نمایش|فیلتر/.test(title))continue;
+    if(HIDDEN_NAMES.some(n=>title.includes(n)))continue;
+    const next=lines[i+1]||'';
+    let shop='فروشگاه تاییدشده';
+    const sellers=next.match(/مشاهده فروشندگان\s*\(([۰-۹0-9]+)\)/);
+    if(sellers)shop='در '+sellers[1]+' فروشگاه';
+    else if(next.startsWith('خرید')&&!HIDDEN_NAMES.some(n=>next.includes(n))){
+      const seller=next.replace(/^خرید\s*‌?از\s*/,'').trim();
+      if(seller&&seller.length<=40)shop=seller;
+    }
+    const item=cleanItem({title,price:Number(priceLine),shop,city:'',image:'',url:data.url||''},source,sourceName);
+    if(item)items.push(item);
+    if(items.length>=30)break;
+  }
+  return items;
 }
 function digikalaItems(data,sourceName){
   const arr=data?.data?.products||data?.products||data?.data?.items||[];
@@ -342,9 +377,17 @@ async function searchViaApi(q){
     const payload=sources[key];if(!payload)return;
     const label=SOURCE_LABELS[i]||('منبع '+(i+1));
     if(key==='torob')items.push(...torobItems(payload,label));
-    else if(key==='digikala')items.push(...digikalaItems(payload,label));
-    else items.push(...genericItems(payload,'s'+(i+1),label));
+    else if(key==='digikala'){
+      const dk=digikalaItems(payload,label);
+      items.push(...(dk.length?dk:htmlItems(payload,'s'+(i+1),label)));
+    }
+    else{
+      const generic=genericItems(payload,'s'+(i+1),label);
+      items.push(...(generic.length?generic:htmlItems(payload,'s'+(i+1),label)));
+    }
   });
+  if(!items.length&&data?.torob)items.push(...torobItems(data.torob,SOURCE_LABELS[0]));
+  if(!items.length&&data?.digikala)items.push(...digikalaItems(data.digikala,SOURCE_LABELS[1]));
   return items;
 }
 async function searchDirect(q){
