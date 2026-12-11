@@ -46,7 +46,7 @@ const DEFAULT_DEALS=[
 const DEFAULT_FAQ=[
  {question:'قیمت‌ها چقدر تازه‌اند؟',answer:'قیمت‌ها هنگام جستجو زنده از فروشگاه‌های آنلاین گرفته می‌شوند. با این حال ممکن است قیمت یا موجودی در فروشگاه تغییر کرده باشد، پس قبل از پرداخت همان‌جا چک کن.'},
  {question:'چرا اسم فروشگاه‌ها را نشان نمی‌دهید؟',answer:'برای اینکه مقایسه‌ات فقط روی قیمت و شرایط خرید باشد، نه روی اسم. با دکمه مشاهده و خرید مستقیم به صفحه همان محصول در فروشگاه می‌روی.'},
- {question:'خرید از خود قیمت‌یاب انجام می‌شود؟',answer:'نه. قیمت‌یاب فقط مقایسه می‌کند. خرید و پرداخت در خود فروشگاه انجام می‌شود و مسئولیتی بابت سفارش با فروشگاه است.'},
+ {question:'خرید از خود PingYou انجام می‌شود؟',answer:'نه. پینگ‌یو فقط مقایسه می‌کند. خرید و پرداخت در خود فروشگاه انجام می‌شود و مسئولیتی بابت سفارش با فروشگاه است.'},
  {question:'اگر قیمت زنده برنگشت چه کار کنم؟',answer:'گاهی فروشگاه‌ها درخواست مستقیم مرورگر را می‌بندند. در آن حالت قیمت ساختگی نشان نمی‌دهیم و لینک مستقیم همان جستجو در هر فروشگاه را می‌دهیم.'},
  {question:'علاقه‌مندی و هشدار قیمت کجا ذخیره می‌شود؟',answer:'فعلاً فقط روی همین دستگاه و مرورگر خودت ذخیره می‌شود و جایی فرستاده نمی‌شود.'}];
 
@@ -159,7 +159,7 @@ async function copyText(text,msg){
   catch(e){toast('کپی نشد، آدرس سایت pingyou.ir است');}
 }
 async function shareSite(){
-  const data={title:'قیمت‌یاب',text:'ارزان‌ترین قیمت محصول را در قیمت‌یاب پیدا کن',url:SITE_URL};
+  const data={title:'PingYou',text:'قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن. PingYou',url:SITE_URL};
   try{if(navigator.share){await navigator.share(data);return;}}catch(e){if(e.name==='AbortError')return;}
   copyText(SITE_URL,'لینک سایت کپی شد');
 }
@@ -167,7 +167,7 @@ $('#shareBtn').addEventListener('click',shareSite);
 $('#copyBtn').addEventListener('click',()=>copyText(SITE_URL,'لینک سایت کپی شد'));
 $('#shareCopy').addEventListener('click',()=>copyText(SITE_URL,'لینک سایت کپی شد'));
 (function initShareLinks(){
-  const text=encodeURIComponent('ارزان‌ترین قیمت محصول را در قیمت‌یاب پیدا کن');
+  const text=encodeURIComponent('قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن. PingYou');
   const url=encodeURIComponent(SITE_URL);
   $('#shareTelegram').href='https://t.me/share/url?url='+url+'&text='+text;
   $('#shareWhatsapp').href='https://wa.me/?text='+text+'%20'+url;
@@ -761,7 +761,7 @@ function renderAlerts(){
     const mail=document.createElement('a');
     mail.textContent='ارسال با ایمیل';mail.className='text-btn';
     mail.href='mailto:?subject='+encodeURIComponent('هشدار قیمت '+a.product)
-      +'&body='+encodeURIComponent('قیمت هدف '+a.product+' در قیمت‌یاب: '+a.price+' تومان. '+SITE_URL+'?q='+encodeURIComponent(a.product));
+      +'&body='+encodeURIComponent('قیمت هدف '+a.product+' در PingYou: '+a.price+' تومان. '+SITE_URL+'?q='+encodeURIComponent(a.product));
     const del=document.createElement('button');del.type='button';del.className='text-btn';del.textContent='حذف';
     del.addEventListener('click',()=>{
       store.set(ALERT_KEY,store.get(ALERT_KEY,[]).filter((_,j)=>j!==i));renderAlerts();
