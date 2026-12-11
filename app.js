@@ -311,7 +311,11 @@ input.addEventListener('keydown',e=>{
 });
 
 /* ===== منابع قیمت (نام منبع هرگز به کاربر نشان داده نمیشه) ===== */
-const ACCESSORY=['قاب','کاور','گلس','محافظ','بند ساعت','کیف','برچسب','استیکر','باتری گوشی','تاچ و ال سی دی','شارژر','کابل شارژ','هندزفری سیمی'];
+const ACCESSORY=['بند ساعت','مچ بند','مچ‌بند','بند سیلیکونی','بند چرمی','بند فلزی','بند','کابل','قاب','کاور','گلس','محافظ صفحه','محافظ','شارژر','آداپتور','هولدر','پایه نگهدارنده','کیف','برچسب','استیکر','باتری','تاچ و ال سی دی','ال سی دی','قطعه یدکی','فریم','شیشه محافظ','هندزفری سیمی','داک شارژ','استند'];
+function isAccessory(title){
+  const t=' '+norm(title).replace(/قابلیت/g,'')+' ';
+  return ACCESSORY.some(a=>t.includes(norm(a)));
+}
 const USED=['کارکرده','دست دوم','دست‌دوم','استوک'];
 const SOURCE_LABELS=['منبع اول','منبع دوم','منبع سوم','منبع چهارم','منبع پنجم','منبع ششم'];
 function num(v){const n=Number(String(v??'').replace(/[^0-9.]/g,''));return Number.isFinite(n)&&n>0?n:null;}
@@ -331,14 +335,16 @@ function exactProductUrl(u){
 }
 function buyLink(it){
   const url=exactProductUrl(it.url||'');
-  if(!url){const sp=document.createElement('span');sp.className='buy buy-disabled';sp.textContent='لینک خرید نداره';sp.setAttribute('aria-disabled','true');return sp;}
   const a=document.createElement('a');a.className='buy';a.textContent='مشاهده و خرید';
   a.href=url;a.target='_blank';a.rel='noopener noreferrer nofollow';return a;
 }
 function cleanItem(it,source,sourceName){
   if(!it||!it.title||!num(it.price))return null;
+  const url=exactProductUrl(it.url||'');
+  if(!url)return null; /* کارت بدون لینک دقیق محصول هرگز نشان داده نمیشه */
   let shop=String(it.shop||'فروشگاه تاییدشده').slice(0,80);
-  if(HIDDEN_NAMES.some(n=>shop.includes(n)))shop='فروشگاه تاییدشده';
+  const shopNorm=norm(shop).replace(/[\s\u200c-]/g,'');
+  if(HIDDEN_NAMES.some(n=>shopNorm.includes(norm(n).replace(/[\s\u200c-]/g,''))))shop='فروشگاه تاییدشده';
   let title=String(it.title).slice(0,220);
   HIDDEN_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
@@ -347,7 +353,7 @@ function cleanItem(it,source,sourceName){
     shop,
     city:String(it.city||'').slice(0,40),
     image:safeUrl(it.image||''),
-    url:exactProductUrl(it.url||'')
+    url
   };
 }
 function torobItems(data,sourceName){
@@ -369,8 +375,9 @@ function torobItems(data,sourceName){
 }
 /* منابع HTML سرور واسط: متن صفحه به شکل «عنوان / قیمت / مشاهده فروشندگان» هست */
 const faDigits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-const HIDDEN_NAMES=['ترب','دیجی‌کالا','دیجی کالا','ایمالز','باسلام','گوگل','بینگ','اسنپ شاپ','اسنپ‌شاپ'];
+const HIDDEN_NAMES=['ترب','دیجی‌کالا','دیجی کالا','دیجی','می دیجی','ایمالز','باسلام','گوگل','بینگ','اسنپ شاپ','اسنپ‌شاپ','اسنپ','torob','digikala','emalls','basalam'];
 function htmlItems(data,source,sourceName){
+  return[]; /* منبع متنی لینک دقیق محصول نداره، کارت ازش ساخته نمیشه */
   if(!data||typeof data.text!=='string')return[];
   const lines=data.text.split('\n').map(s=>s.trim()).filter(Boolean);
   const items=[];
@@ -457,8 +464,8 @@ async function searchDirect(q){
 /* ===== علاقه‌مندی و مقایسه ===== */
 const FAV_KEY='pingyou-favorites',COMPARE_KEY='pingyou-compare';
 const itemKey=it=>norm(it.title)+'|'+it.price;
-const getFavs=()=>store.get(FAV_KEY,[]);
-const getCompare=()=>store.get(COMPARE_KEY,[]);
+const getFavs=()=>store.get(FAV_KEY,[]).filter(it=>exactProductUrl(it.url||''));
+const getCompare=()=>store.get(COMPARE_KEY,[]).filter(it=>exactProductUrl(it.url||''));
 function toggleFav(it){
   const favs=getFavs();const k=itemKey(it);
   const exists=favs.some(f=>itemKey(f)===k);
@@ -657,11 +664,12 @@ function directLinks(q){
 }
 function visibleItems(){
   const src=$('#sourceFilter').value;
-  const hideAcc=$('#hideAccessories').checked&&!ACCESSORY.some(a=>norm(currentQuery).includes(norm(a)));
+  const hideAcc=$('#hideAccessories').checked&&!isAccessory(currentQuery);
   const newOnly=$('#newOnly').checked;
   const items=allItems.filter(it=>
     (src==='all'||it.source===src)&&
-    (!hideAcc||!ACCESSORY.some(a=>norm(it.title).includes(norm(a))))&&
+    (!hideAcc||!isAccessory(it.title))&&
+    exactProductUrl(it.url||'')&&
     (!newOnly||!USED.some(u=>norm(it.title).includes(norm(u))))
   );
   items.sort((a,b)=>sortAsc?a.price-b.price:b.price-a.price);
