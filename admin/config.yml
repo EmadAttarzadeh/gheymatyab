@@ -2,14 +2,19 @@ backend:
   name: github
   repo: EmadAttarzadeh/gheymatyab
   branch: main
-  # base_url and auth_endpoint must point to a deployed OAuth provider
-  # (for example a Netlify site with GitHub OAuth, or decap-cms-github-oauth-provider).
-  # Until that is configured, CMS login will not work. See README.md.
+  # base_url و auth_endpoint باید به سرویس OAuth وصل شوند
+  # (مثلاً Netlify با GitHub OAuth یا decap-cms-github-oauth-provider روی سرور واسط).
+  # تا وقتی تنظیم نشده ورود به پنل کار نمی‌کند. راهنما در README.md است.
   # base_url: https://your-oauth-provider.example.com
   # auth_endpoint: auth
 
-site_url: https://gheymatyab.cv
-display_url: https://gheymatyab.cv
+# گردش کار تحریریه: برای پیش‌نویس و بازبینی قبل از انتشار این خط را فعال کن.
+# در آن حالت هر تغییر اول به صورت درخواست ادغام ثبت می‌شود و بعد از تایید منتشر می‌شود.
+# publish_mode: editorial_workflow
+
+site_url: https://pingyou.ir
+display_url: https://pingyou.ir
+logo_url: https://pingyou.ir/favicon.svg
 media_folder: assets/uploads
 public_folder: /assets/uploads
 locale: fa
@@ -18,6 +23,73 @@ slug:
   clean_accents: true
 
 collections:
+  - name: blog
+    label: وبلاگ
+    files:
+      - name: posts
+        label: مقاله‌های وبلاگ
+        file: content/blog.json
+        fields:
+          - label: مقاله‌ها
+            name: posts
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - { label: عنوان, name: title, widget: string }
+              - { label: تاریخ انتشار, name: date, widget: datetime }
+              - { label: توضیح کوتاه, name: description, widget: text, required: false }
+              - { label: تصویر, name: image, widget: image, required: false }
+              - { label: متن مقاله, name: body, widget: markdown, hint: "پاراگراف‌ها را با یک خط خالی جدا کن. تیتر فرعی با ## شروع می‌شود." }
+
+  - name: deals
+    label: پیشنهادهای ویژه
+    files:
+      - name: deals_file
+        label: پیشنهادهای صفحه اصلی
+        file: content/deals.json
+        fields:
+          - label: پیشنهادها
+            name: deals
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - { label: عنوان, name: title, widget: string }
+              - { label: توضیح, name: note, widget: text, required: false }
+              - { label: برچسب, name: badge, widget: string, required: false, hint: "مثلاً داغ یا پیشنهاد ما" }
+              - { label: عبارت جستجو, name: query, widget: string, hint: "با کلیک روی پیشنهاد همین عبارت جستجو می‌شود" }
+
+  - name: categories
+    label: دسته‌بندی‌ها
+    files:
+      - name: categories_file
+        label: دسته‌بندی‌های صفحه اصلی
+        file: content/categories.json
+        fields:
+          - label: دسته‌ها
+            name: categories
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - { label: عنوان, name: title, widget: string }
+              - { label: زیرعنوان, name: subtitle, widget: string, required: false }
+              - { label: آیکون, name: icon, widget: string, required: false, hint: "یک ایموجی" }
+              - { label: عبارت جستجو, name: query, widget: string }
+
+  - name: faq
+    label: سوالات پرتکرار
+    files:
+      - name: faq_file
+        label: سوال و جواب‌ها
+        file: content/faq.json
+        fields:
+          - label: سوال‌ها
+            name: faq
+            widget: list
+            summary: "{{question}}"
+            fields:
+              - { label: سوال, name: question, widget: string }
+              - { label: جواب, name: answer, widget: text }
+
   - name: pages
     label: صفحه‌ها
     folder: content/pages
@@ -28,18 +100,6 @@ collections:
       - { label: توضیح, name: description, widget: text, required: false }
       - { label: متن صفحه, name: body, widget: markdown }
 
-  - name: blog
-    label: وبلاگ
-    folder: content/blog
-    create: true
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    fields:
-      - { label: عنوان, name: title, widget: string }
-      - { label: تاریخ, name: date, widget: datetime }
-      - { label: توضیح, name: description, widget: text, required: false }
-      - { label: تصویر, name: image, widget: image, required: false }
-      - { label: متن, name: body, widget: markdown }
-
   - name: settings
     label: تنظیمات سایت
     files:
@@ -48,8 +108,8 @@ collections:
         file: content/settings.json
         fields:
           - { label: عنوان سایت, name: site_title, widget: string }
-          - { label: شعار, name: tagline, widget: string, required: false }
-          - { label: اطلاعیه بالای سایت, name: announcement, widget: string, required: false }
+          - { label: شعار زیر تیتر اصلی, name: tagline, widget: string, required: false }
+          - { label: اطلاعیه بالای سایت, name: announcement, widget: string, required: false, hint: "خالی بماند یعنی اطلاعیه نشان داده نمی‌شود" }
           - label: جستجوهای پرطرفدار
             name: popular_searches
             widget: list
