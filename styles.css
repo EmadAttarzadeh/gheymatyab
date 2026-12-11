@@ -377,3 +377,10 @@ a,button{transition:filter .15s,transform .15s,border-color .15s,background .15s
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .card:hover,.cat-card:hover,.deal:hover,.blog-card:hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce){.card:hover,.cat-card:hover,.deal:hover,.blog-card:hover{transform:none}}
+
+.store-actions{display:grid;gap:8px}
+.buy-phone{background:var(--surface2);color:var(--text);border:1.5px solid var(--accent);display:grid;gap:2px}
+.card.cheapest .buy-phone{background:var(--surface2);color:var(--text)}
+.buy-phone:hover{color:var(--text)}
+.phone-num{font-size:.92em;font-weight:700;letter-spacing:.04em;unicode-bidi:isolate}
+.contact-btn.phone{display:grid;gap:2px}

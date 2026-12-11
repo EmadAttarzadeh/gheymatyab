@@ -552,6 +552,15 @@ function extractContacts(it,urlRaw){
     it&&it.contact,it&&it.seller_contact,it&&it.shop_contact,urlRaw,
     ...(Array.isArray(it?._dbg?.cand)?it._dbg.cand:[]),it?._dbg?.tail||''
   ];
+  [it&&it.phone,it&&it.mobile,it&&it.tel,nested.phone,nested.mobile,seller.phone,seller.mobile].forEach(v=>{
+    if(v==null||contacts.phone)return;
+    const digits=faDigits(String(v)).replace(/[^0-9+]/g,'');
+    let d=digits.replace(/\D/g,'');
+    if(d.startsWith('0098'))d='0'+d.slice(4);
+    else if(d.startsWith('98')&&d.length===12)d='0'+d.slice(2);
+    if(/^0\d{10}$/.test(d))contacts.phone='tel:'+d;
+    else if(digits.startsWith('+')&&d.length>=10&&d.length<=15)contacts.phone='tel:+'+d;
+  });
   candidates.forEach(v=>{
     if(v==null)return;
     const text=String(v).trim();if(!text)return;
@@ -583,16 +592,49 @@ function cleanSpecs(v){
   });
   return Object.keys(out).length?out:null;
 }
+function shopDisplayName(it){
+  return (it&&it.shop)||shopNameFrom(it,exactProductUrl((it&&it.url)||''));
+}
+function shopPhrase(it){
+  const shop=shopDisplayName(it);
+  return /^(فروشگاه|فروشنده)\s/.test(shop)?shop:'فروشگاه '+shop;
+}
+function phoneDisplay(href){
+  let d=faDigits(String(href||'')).replace(/[^0-9+]/g,'');
+  if(d.startsWith('+98'))d='0'+d.slice(3);
+  else if(d.startsWith('0098'))d='0'+d.slice(4);
+  return d;
+}
+/* تلفن فروشگاه و لینک خرید محصول در همون فروشگاه، جدا از هم میان */
 function buyLink(it){
+  const wrap=document.createElement('div');wrap.className='store-actions';
+  const shop=shopPhrase(it);
   const url=exactProductUrl(it.url||'');
+  const phone=it.contacts&&it.contacts.phone;
   if(url){
-    const a=document.createElement('a');a.className='buy';a.textContent='مشاهده و خرید';
-    a.href=url;a.target='_blank';a.rel='noopener noreferrer nofollow';return a;
+    const a=document.createElement('a');a.className='buy buy-store';
+    a.textContent='خرید از '+shop;
+    a.href=url;a.target='_blank';a.rel='noopener noreferrer nofollow';
+    a.setAttribute('aria-label','خرید این محصول از '+shop);
+    wrap.appendChild(a);
   }
-  const b=document.createElement('button');b.type='button';b.className='buy buy-detail';
-  b.textContent='مشاهده جزئیات و تماس با فروشنده';
-  b.addEventListener('click',()=>openProductDetail(it));
-  return b;
+  if(phone){
+    const a=document.createElement('a');a.className='buy buy-phone';
+    const label=document.createElement('span');label.textContent='تماس با '+shop;
+    const numEl=document.createElement('span');numEl.className='phone-num';numEl.dir='ltr';
+    numEl.textContent=phoneDisplay(phone);
+    a.append(label,numEl);
+    a.href=phone.startsWith('tel:')?phone:'tel:'+phoneDisplay(phone);
+    a.setAttribute('aria-label','تماس با '+shop+' '+phoneDisplay(phone));
+    wrap.appendChild(a);
+  }
+  if(!url&&!phone){
+    const b=document.createElement('button');b.type='button';b.className='buy buy-detail';
+    b.textContent='مشاهده جزئیات و راه تماس '+shop;
+    b.addEventListener('click',()=>openProductDetail(it));
+    wrap.appendChild(b);
+  }
+  return wrap;
 }
 const AGGREGATOR_NAMES=['ترب','ایمالز','torob','emalls'];
 /* فروشگاه‌های اصلی شناخته‌شده، اسم و نشان تایید شده از دامنه رسمی‌شون میاد */
@@ -999,14 +1041,19 @@ function openProductDetail(it,push=true){
 
   const actions=document.createElement('div');actions.className='detail-actions';
   const storeUrl=exactProductUrl(it.url||'');
-  if(storeUrl)actions.appendChild(contactBtn('خرید از سایت فروشگاه',storeUrl,'primary'));
+  const shopName=shopPhrase(it);
   const ct=it.contacts||{};
-  if(ct.telegram)actions.appendChild(contactBtn('پیام در تلگرام فروشنده',ct.telegram,'telegram'));
-  if(ct.whatsapp)actions.appendChild(contactBtn('پیام در واتساپ فروشنده',ct.whatsapp,'whatsapp'));
+  if(storeUrl)actions.appendChild(contactBtn('خرید از '+shopName,storeUrl,'primary'));
   if(ct.phone){
-    const a=contactBtn('تماس با فروشنده',ct.phone,'phone');a.removeAttribute('target');actions.appendChild(a);
+    const a=contactBtn('',ct.phone.startsWith('tel:')?ct.phone:'tel:'+phoneDisplay(ct.phone),'phone');
+    const label=document.createElement('span');label.textContent='تماس با '+shopName;
+    const numEl=document.createElement('span');numEl.className='phone-num';numEl.dir='ltr';
+    numEl.textContent=phoneDisplay(ct.phone);
+    a.append(label,numEl);a.removeAttribute('target');actions.appendChild(a);
   }
-  if(ct.instagram)actions.appendChild(contactBtn('اینستاگرام فروشنده',ct.instagram,'instagram'));
+  if(ct.telegram)actions.appendChild(contactBtn('پیام در تلگرام '+shopName,ct.telegram,'telegram'));
+  if(ct.whatsapp)actions.appendChild(contactBtn('پیام در واتساپ '+shopName,ct.whatsapp,'whatsapp'));
+  if(ct.instagram)actions.appendChild(contactBtn('اینستاگرام '+shopName,ct.instagram,'instagram'));
   if(ct.address){const ad=document.createElement('p');ad.className='detail-note';ad.textContent='آدرس فروشگاه: '+ct.address;actions.appendChild(ad);}
   if(ct.map)actions.appendChild(contactBtn('مشاهده آدرس روی نقشه',ct.map,'map'));
   if(!actions.children.length){
@@ -1102,7 +1149,7 @@ function productCard(it,rank,cheapest){
   card.appendChild(price);
   const actions=document.createElement('div');actions.className='card-actions';
   actions.appendChild(buyLink(it));
-  if(exactProductUrl(it.url||'')){
+  if(exactProductUrl(it.url||'')||(it.contacts&&it.contacts.phone)){
     const detailBtn=document.createElement('button');detailBtn.type='button';detailBtn.className='detail-btn';
     detailBtn.textContent='جزئیات و مشخصات';
     detailBtn.addEventListener('click',()=>openProductDetail(it));
