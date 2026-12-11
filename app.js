@@ -466,7 +466,7 @@ function num(v){
   const s=String(v??'')
     .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/[,٬\s ]/g,'');
+    .replace(/[,٬٫.\s]/g,'');
   const n=Number(s.replace(/[^0-9.]/g,''));
   return Number.isFinite(n)&&n>0?n:null;
 }
@@ -480,8 +480,10 @@ async function fetchJSON(url,ms=12000){
   }finally{clearTimeout(t);}
 }
 const BLOCKED_BUY_HOSTS=['torob.com','emalls.ir','w3.org','schema.org','t.me','telegram.me','telegram.org','wa.me','whatsapp.com','instagram.com','facebook.com'];
+function decodeText(v){const t=document.createElement('textarea');t.innerHTML=String(v||'');return t.value.replace(/\s+/g,' ').trim();}
 function exactProductUrl(u){
-  const raw=String(u||'').trim();
+  let raw=String(u||'').trim().replace(/\/?u002[dD]/g,'-').replace(/\\u003[dD]/g,'=').replace(/\\u0026/g,'&');
+  try{const q=new URL(raw);['utm_source','utm_medium','utm_campaign','torob_clid'].forEach(k=>q.searchParams.delete(k));raw=q.href;}catch(e){}
   if(!/^https?:\/\//i.test(raw))return'';
   let parsed;
   try{parsed=new URL(raw);}catch(e){return'';}
@@ -506,8 +508,9 @@ function classifyLink(u){
   if(!['http:','https:'].includes(parsed.protocol))return null;
   const host=parsed.hostname.toLowerCase().replace(/^www\./,'');
   if(['t.me','telegram.me','telegram.org'].some(h=>host===h||host.endsWith('.'+h)))return{type:'telegram',href:parsed.href};
-  if(['wa.me','whatsapp.com'].some(h=>host===h||host.endsWith('.'+h)))return{type:'whatsapp',href:parsed.href};
+  if(['wa.me','whatsapp.com','api.whatsapp.com'].some(h=>host===h||host.endsWith('.'+h)))return{type:'whatsapp',href:parsed.href};
   if(host==='instagram.com'||host.endsWith('.instagram.com'))return{type:'instagram',href:parsed.href};
+  if(host.includes('maps.google')||host==='google.com'&&parsed.pathname.includes('/maps')||host.includes('openstreetmap')||host.includes('neshan.org')||host.includes('balad.ir'))return{type:'map',href:parsed.href};
   if(['torob.com','emalls.ir'].some(h=>host===h||host.endsWith('.'+h)))return null;
   const store=exactProductUrl(raw);
   return store?{type:'website',href:store}:null;
@@ -521,7 +524,8 @@ function extractContacts(it,urlRaw){
     it&&it.whatsapp,it&&it.whatsapp_url,nested.whatsapp,seller.whatsapp,
     it&&it.instagram,it&&it.instagram_url,nested.instagram,seller.instagram,
     it&&it.phone,it&&it.mobile,it&&it.tel,nested.phone,seller.phone,
-    it&&it.contact,it&&it.seller_contact,it&&it.shop_contact,urlRaw
+    it&&it.contact,it&&it.seller_contact,it&&it.shop_contact,urlRaw,
+    ...(Array.isArray(it?._dbg?.cand)?it._dbg.cand:[]),it?._dbg?.tail||''
   ];
   candidates.forEach(v=>{
     if(v==null)return;
@@ -539,6 +543,10 @@ function extractContacts(it,urlRaw){
       if(/^09\d{9}$/.test(digits))contacts.phone='tel:'+digits;
     }
   });
+  const tail=String(it?._dbg?.tail||'');
+  const addr=tail.match(/آدرس[^<]{0,20}<[^>]+>\s*([^<]{5,160})/)||tail.match(/آدرس[:：]\s*([^<\n]{5,160})/);
+  if(addr&&!contacts.address)contacts.address=decodeText(addr[1]);
+  if(it?.address&&!contacts.address)contacts.address=decodeText(it.address);
   return contacts;
 }
 function cleanSpecs(v){
@@ -576,7 +584,7 @@ function shopNameFrom(it,url){
     typeof it?.seller==='string'?it.seller:null,seller.title,seller.name,seller.shop_name,
     shopObj.title,shopObj.name,it?.store_name,it?.store,it?.vendor_name,it?.shop_text];
   for(const c of cands){
-    let name=String(c||'').replace(/\s+/g,' ').trim();
+    let name=decodeText(c);
     name=name.replace(/^خرید از\s+/,'').replace(/^(فروشگاه|فروشنده)[:：]\s*/,'').trim();
     if(name&&name.length<=60&&!isAggregatorName(name)&&!/^(فروشگاه|فروشنده)( تاییدشده| تایید شده)?$/.test(name))return name;
   }
@@ -621,7 +629,7 @@ function cleanItem(it,source,sourceName){
   const contacts=extractContacts(it,it.url||'');
   const shop=shopNameFrom(it,url).slice(0,80);
   const verified=serverVerified(it)||!!url;
-  let title=String(it.title).slice(0,220);
+  let title=decodeText(it.title).slice(0,220);
   AGGREGATOR_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
     title,price:Math.round(num(it.price)),
@@ -644,7 +652,7 @@ function torobItems(data,sourceName){
     return cleanItem({
       title,price:pick(it,['price','min_price','price_min','selling_price']),
       shop:pick(it,['shop','shop_name','shopName','seller_name','shop_text']),city,
-      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
+      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:pick(it,['image_url','image','img_url']),
       url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):''
     },'s1',sourceName);
@@ -690,7 +698,7 @@ function digikalaItems(data,sourceName){
     return cleanItem({
       title:pick(it,['title_fa','title','name']),price,
       shop:pick(it,['shop','shop_name'])||variant.seller?.title,city:'',
-      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
+      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:it.images?.main?.url?.[0]||pick(it,['image','image_url']),
       url:uri?(String(uri).startsWith('http')?String(uri):'https://www.digikala.com'+uri):''
     },'s2',sourceName);
@@ -711,7 +719,7 @@ function genericItems(data,source,sourceName){
     instagram:pick(it,['instagram','instagram_url']),
     phone:pick(it,['phone','mobile','tel']),
     contact:pick(it,['contact','seller_contact','shop_contact']),
-    contacts:it.contacts,seller:it.seller,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
+    contacts:it.contacts,seller:it.seller,_dbg:it._dbg,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
     specs:it.specs||it.specifications
   },source,sourceName)).filter(Boolean);
 }
@@ -961,6 +969,8 @@ function openProductDetail(it,push=true){
     const a=contactBtn('تماس با فروشنده',ct.phone,'phone');a.removeAttribute('target');actions.appendChild(a);
   }
   if(ct.instagram)actions.appendChild(contactBtn('اینستاگرام فروشنده',ct.instagram,'instagram'));
+  if(ct.address){const ad=document.createElement('p');ad.className='detail-note';ad.textContent='آدرس فروشگاه: '+ct.address;actions.appendChild(ad);}
+  if(ct.map)actions.appendChild(contactBtn('مشاهده آدرس روی نقشه',ct.map,'map'));
   if(!actions.children.length){
     const none=document.createElement('p');none.className='detail-none';
     none.textContent='راه تماس مستقیم این فروشنده هنوز ثبت نشده. لینک موقت این صفحه رو نگه دار و کمی بعد دوباره سر بزن.';
