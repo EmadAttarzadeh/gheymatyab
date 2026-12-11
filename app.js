@@ -1304,12 +1304,16 @@ const installBtns=[$('#installBtn'),$('#installBtnHero')].filter(Boolean);
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function showInstallBtns(show){installBtns.forEach(b=>{b.hidden=!show;});}
+if(!isStandalone)showInstallBtns(true);
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();installPrompt=e;
   if(!isStandalone)showInstallBtns(true);
 });
 async function promptInstall(){
-  if(!installPrompt)return;
+  if(!installPrompt){
+    toast(isIOS?'دکمه اشتراک‌گذاری سافاری رو بزن و Add to Home Screen رو انتخاب کن':'از منوی سه‌نقطه کروم گزینه Install app یا افزودن به صفحه اصلی رو بزن');
+    return;
+  }
   installPrompt.prompt();
   const choice=await installPrompt.userChoice;
   installPrompt=null;
@@ -1319,7 +1323,7 @@ installBtns.forEach(b=>b.addEventListener('click',promptInstall));
 window.addEventListener('appinstalled',()=>{installPrompt=null;showInstallBtns(false);const h=$('#iosInstallHint');if(h)h.hidden=true;});
 if(isIOS&&!isStandalone){const h=$('#iosInstallHint');if(h)h.hidden=false;}
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(r=>r.update()).catch(()=>{});
 }
 (function privacyNotice(){
   if(store.get('pingyou-privacy-ok',false))return;
