@@ -73,8 +73,22 @@ collections:
             fields:
               - { label: عنوان, name: title, widget: string }
               - { label: زیرعنوان, name: subtitle, widget: string, required: false }
-              - { label: آیکون, name: icon, widget: string, required: false, hint: "یه ایموجی" }
+              - label: آیکون گرافیکی
+                name: icon
+                widget: select
+                required: false
+                options: [mobile, laptop, tv, home, kitchen, beauty, shirt, sport, car, book, toy, basket]
+                hint: "یکی از آیکون‌های آماده سایت رو انتخاب کن"
+              - { label: رنگ دسته, name: color, widget: color, required: false, allowInput: true }
               - { label: عبارت جستجو, name: query, widget: string }
+              - label: زیرمجموعه‌ها
+                name: subs
+                widget: list
+                required: false
+                summary: "{{title}}"
+                fields:
+                  - { label: عنوان زیرمجموعه, name: title, widget: string }
+                  - { label: عبارت جستجو, name: query, widget: string, hint: "با زدن روی زیرمجموعه همین عبارت جستجو میشه" }
 
   - name: faq
     label: سوال‌های پرتکرار
