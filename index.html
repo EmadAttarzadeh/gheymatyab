@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://suggestqueries.google.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="robots" content="index, follow">
 <title>PingYou | پینگ‌یو، قیمت رو پینگ کن</title>
-<meta name="description" content="پینگ‌یو (PingYou) قیمت محصول را در فروشگاه‌های آنلاین مقایسه می‌کند و ارزان‌ترین قیمت را اول نشان می‌دهد. نام محصول را بنویس و قیمت‌ها را ببین.">
+<meta name="description" content="پینگ‌یو (PingYou) قیمت محصول رو تو فروشگاهای آنلاین مقایسه می‌کنه و ارزون‌ترین قیمت رو اول نشون میده. نام محصول رو بنویس و قیمتا رو ببین.">
 <link rel="canonical" href="https://pingyou.ir/">
 <meta name="theme-color" content="#0b6e4f">
 <meta property="og:type" content="website">
@@ -15,16 +15,20 @@
 <meta property="og:title" content="PingYou | قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن">
 <meta property="og:image" content="https://pingyou.ir/assets/logo.webp">
 <meta property="og:image:alt" content="PingYou پینگ‌یو">
-<meta property="og:description" content="مقایسه زنده قیمت محصول در فروشگاه‌های آنلاین و نمایش ارزان‌ترین قیمت در اول لیست.">
+<meta property="og:description" content="مقایسه زنده قیمت محصول تو فروشگاهای آنلاین و نمایش ارزون‌ترین قیمت در اول لیست.">
 <meta property="og:url" content="https://pingyou.ir/">
 <meta property="og:locale" content="fa_IR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pingyou.ir/assets/logo.webp">
 <meta name="twitter:title" content="PingYou | قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن">
-<meta name="twitter:description" content="مقایسه زنده قیمت محصول در فروشگاه‌های آنلاین.">
+<meta name="twitter:description" content="مقایسه زنده قیمت محصول تو فروشگاهای آنلاین.">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PingYou">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/logo-mark.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -43,12 +47,12 @@
   </a>
   <nav class="main-nav" aria-label="بخش‌های سایت">
     <a href="#categories">دسته‌بندی‌ها</a>
-    <a href="#deals">پیشنهادهای ویژه</a>
+    <a href="#deals">پیشنهادای ویژه</a>
     <a href="#blog">وبلاگ</a>
-    <a href="#faq">سوالات پرتکرار</a>
+    <a href="#faq">سوال‌های پرتکرار</a>
   </nav>
   <div class="top-actions">
-    <button id="installBtn" class="pill-btn" type="button" hidden>نصب اپ</button>
+    <button id="installBtn" class="pill-btn" type="button" hidden>نصب اپ PingYou</button>
     <button id="favBtn" class="icon-btn" type="button" aria-label="علاقه‌مندی‌های من" title="علاقه‌مندی‌ها">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <span id="favCount" class="count-badge" hidden>۰</span>
@@ -65,21 +69,21 @@
 <main id="main">
   <section class="hero">
     <img class="hero-logo" src="assets/logo-full.png" alt="PingYou پینگ‌یو" width="300">
-    <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> مقایسه زنده قیمت فروشگاه‌های آنلاین</span>
+    <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> مقایسه زنده قیمت فروشگاهای آنلاین</span>
     <h1>قیمت رو <span class="accent">پینگ</span> کن، ارزون‌ترین رو پیدا کن</h1>
     <p id="announcement" class="announcement" hidden></p>
-    <p class="lead">قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن. نام محصول را بنویس. قیمت‌ها را زنده از فروشگاه‌های آنلاین می‌گیریم و از ارزان‌ترین به گران‌ترین مرتب می‌کنیم.</p>
+    <p class="lead">قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن. نام محصول رو بنویس. قیمتا رو زنده از فروشگاهای آنلاین می‌گیریم و از ارزون‌ترین به گرون‌ترین مرتب می‌کنیم.</p>
 
     <form id="searchForm" class="search-box" role="search" autocomplete="off">
       <div class="combo">
         <label class="sr-only" for="q">نام محصول</label>
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="q" name="q" type="search" inputmode="search" enterkeyhint="search"
-               placeholder="مثلاً گوشی سامسونگ A55 یا ایرپاد پرو ۲"
+               placeholder="مثلا گوشی سامسونگ A55 یا ایرپاد پرو ۲"
                role="combobox" aria-expanded="false" aria-controls="suggestList" aria-autocomplete="list" aria-activedescendant="">
         <button id="clearBtn" class="clear-btn" type="button" aria-label="پاک کردن جستجو" hidden>×</button>
         <div id="suggestBox" class="suggest-box" hidden>
-          <p id="suggestLabel" class="suggest-label">پیشنهادهای محبوب</p>
+          <p id="suggestLabel" class="suggest-label">پیشنهادای محبوب</p>
           <ul id="suggestList" role="listbox" aria-label="پیشنهادهای جستجو"></ul>
         </div>
       </div>
@@ -97,8 +101,11 @@
       <div id="popularChips" class="chips"></div>
     </div>
 
+    <p class="install-hero"><button id="installBtnHero" class="pill-btn" type="button" hidden>نصب اپ PingYou روی گوشی</button></p>
+    <p id="iosInstallHint" class="install-hint" hidden>برای نصب روی آیفون، دکمه اشتراک‌گذاری سافاری رو بزن و بعد «Add to Home Screen» رو انتخاب کن.</p>
+
     <ul class="trust">
-      <li>مرتب‌سازی از ارزان‌ترین</li>
+      <li>مرتب‌سازی از ارزون‌ترین</li>
       <li>بدون ثبت‌نام</li>
       <li>لینک مستقیم خرید از فروشگاه</li>
       <li>بدون قیمت ساختگی</li>
@@ -106,7 +113,7 @@
   </section>
 
   <section id="categories" class="section" aria-labelledby="catTitle">
-    <div class="section-head"><h2 id="catTitle">دسته‌بندی‌ها</h2><p class="muted">روی هر دسته بزن تا قیمت‌هایش را ببینی</p></div>
+    <div class="section-head"><h2 id="catTitle">دسته‌بندی‌ها</h2><p class="muted">روی هر دسته بزن تا قیمتایش رو ببینی</p></div>
     <nav id="categoryGrid" class="categories" aria-label="دسته‌بندی‌های پرجستجو"></nav>
   </section>
 
@@ -117,38 +124,38 @@
       <h2 id="resultsTitle">نتیجه‌ها</h2>
       <p id="resultsMeta" class="muted"></p>
     </div>
-    <div id="summary" class="summary" aria-label="خلاصه قیمت‌ها"></div>
+    <div id="summary" class="summary" aria-label="خلاصه قیمتا"></div>
     <div class="toolbar" aria-label="فیلتر و مرتب‌سازی">
       <label class="field">منبع
         <select id="sourceFilter"><option value="all">همه منابع</option></select>
       </label>
       <label class="check"><input id="hideAccessories" type="checkbox" checked> پنهان کردن لوازم جانبی</label>
       <label class="check"><input id="newOnly" type="checkbox"> فقط کالای نو</label>
-      <button id="sortBtn" class="ghost-btn" type="button" aria-pressed="false">ارزان‌ترین اول ↓</button>
+      <button id="sortBtn" class="ghost-btn" type="button" aria-pressed="false">ارزون‌ترین اول ↓</button>
     </div>
     <div id="cards" class="cards"></div>
-    <p id="emptyFiltered" class="empty" hidden>با این فیلترها چیزی نماند. فیلترها را کمتر کن.</p>
+    <p id="emptyFiltered" class="empty" hidden>با این فیلترها چیزی نمونه. فیلترها رو کمتر کن.</p>
   </section>
 
   <section id="fallback" class="fallback" hidden aria-labelledby="fallbackTitle">
     <h2 id="fallbackTitle">قیمت زنده از منبع‌ها برنگشت</h2>
-    <p>ممکن است فروشگاه‌ها درخواست مستقیم مرورگر را بسته باشند. قیمت ساختگی نشان نمی‌دهیم. با این لینک‌ها همان جستجو را مستقیم در هر فروشگاه ببین.</p>
+    <p>ممکنه فروشگاها درخواست مستقیم مرورگر رو بسته باشن. قیمت ساختگی نشون نمیدیم. با این لینکا همون جستجو رو مستقیم تو هر فروشگاه ببین.</p>
     <div id="fallbackLinks" class="fallback-links"></div>
   </section>
 
   <section id="deals" class="section" aria-labelledby="dealsTitle">
-    <div class="section-head"><h2 id="dealsTitle">پیشنهادهای ویژه</h2><p class="muted">جستجوهای داغ این روزها که ارزش چک کردن دارند</p></div>
+    <div class="section-head"><h2 id="dealsTitle">پیشنهادای ویژه</h2><p class="muted">جستجوهای داغ این روزها که ارزش چک کردن دارن</p></div>
     <div id="dealGrid" class="deal-grid"></div>
   </section>
 
   <section id="favorites" class="section" aria-labelledby="favTitle">
-    <div class="section-head"><h2 id="favTitle">علاقه‌مندی‌های تو</h2><p class="muted">محصول‌هایی که قلب زدی، همین‌جا روی گوشی یا کامپیوترت ذخیره می‌شوند</p></div>
+    <div class="section-head"><h2 id="favTitle">علاقه‌مندی‌هات</h2><p class="muted">محصولایی که قلب زدی، همین‌جا روی گوشی یا کامپیوترت ذخیره میشن</p></div>
     <div id="favGrid" class="cards"></div>
-    <p id="favEmpty" class="empty-box">هنوز چیزی ذخیره نکردی. روی قلب هر محصول بزن تا بیاید اینجا.</p>
+    <p id="favEmpty" class="empty-box">هنوز چیزی ذخیره نکردی. روی قلب هر محصول بزن تا بیاد اینجا.</p>
   </section>
 
   <section id="history" class="section" aria-labelledby="historyTitle">
-    <div class="section-head"><h2 id="historyTitle">روند قیمت جستجوهایت</h2><p class="muted">هر بار جستجو کنی، ارزان‌ترین قیمت همان لحظه ذخیره می‌شود تا روندش را ببینی</p></div>
+    <div class="section-head"><h2 id="historyTitle">روند قیمت جستجوهات</h2><p class="muted">هر بار جستجو کنی، ارزون‌ترین قیمت همون لحظه ذخیره میشه تا روندش رو ببینی</p></div>
     <div id="historyBox" class="panel"></div>
   </section>
 
@@ -156,12 +163,12 @@
     <div class="panel alert-panel">
       <div>
         <h2 id="alertTitle">🔔 هشدار قیمت</h2>
-        <p class="muted">محصول و قیمت هدفت را بنویس. فعلاً روی همین دستگاه ذخیره می‌شود و می‌توانی با ایمیل برای خودت بفرستی تا یادت نماند.</p>
+        <p class="muted">محصول و قیمت هدفت رو بنویس. فعلا روی همین دستگاه ذخیره میشه و میتونی با ایمیل واسه خودت بفرستی تا یادت نمونه.</p>
       </div>
       <form id="alertForm" class="inline-form">
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="honeypot">
         <label class="sr-only" for="alertProduct">نام محصول</label>
-        <input id="alertProduct" required placeholder="نام محصول، مثلاً آیفون ۱۶">
+        <input id="alertProduct" required placeholder="نام محصول، مثلا آیفون ۱۶">
         <label class="sr-only" for="alertPrice">قیمت هدف به تومان</label>
         <input id="alertPrice" required inputmode="numeric" placeholder="قیمت هدف (تومان)">
         <label class="sr-only" for="alertContact">ایمیل یا موبایل</label>
@@ -173,51 +180,51 @@
   </section>
 
   <section id="blog" class="section" aria-labelledby="blogTitle">
-    <div class="section-head"><h2 id="blogTitle">وبلاگ PingYou</h2><p class="muted">راهنمای خرید و نکته‌هایی برای ارزان‌تر خریدن</p></div>
+    <div class="section-head"><h2 id="blogTitle">وبلاگ PingYou</h2><p class="muted">راهنمای خرید و نکته‌هایی برای ارزون‌تر خریدن</p></div>
     <div id="blogGrid" class="blog-grid"></div>
   </section>
 
   <section class="features section">
     <div class="section-head"><h2>چرا PingYou؟</h2></div>
     <div class="feat-grid">
-      <article><h3>ارزان‌ترین، اول</h3><p>نتیجه‌ها خودکار از ارزان‌ترین قیمت مرتب می‌شوند تا برای پیدا کردن بهترین قیمت کل لیست را نگردی.</p></article>
-      <article><h3>پیشنهاد زنده هنگام تایپ</h3><p>با نوشتن هر کلمه، پرجستجوترین عبارت‌های کاربران پیشنهاد می‌شود و سریع‌تر به محصول درست می‌رسی.</p></article>
-      <article><h3>مقایسه و علاقه‌مندی</h3><p>تا سه محصول را کنار هم مقایسه کن و هر کدام را خواستی با قلب ذخیره کن تا بعداً برگردی.</p></article>
-      <article><h3>بدون قیمت ساختگی</h3><p>اگر فروشگاه‌ها جواب ندهند، صادقانه می‌گوییم و لینک مستقیم جستجو در هر فروشگاه را می‌دهیم.</p></article>
+      <article><h3>ارزون‌ترین، اول</h3><p>نتیجه‌ها خودکار از ارزون‌ترین قیمت مرتب میشن تا واسه پیدا کردن بهترین قیمت کل لیست رو نگردی.</p></article>
+      <article><h3>پیشنهاد زنده موقع تایپ</h3><p>با نوشتن هر کلمه، پرجستجوترین عبارتای کاربرا پیشنهاد میشه و زودتر به محصول درست میرسی.</p></article>
+      <article><h3>مقایسه و علاقه‌مندی</h3><p>تا سه محصول رو کنار هم مقایسه کن و هر کدوم رو خواستی با قلب ذخیره کن تا بعدا برگردی.</p></article>
+      <article><h3>بدون قیمت ساختگی</h3><p>اگه فروشگاها جواب ندن، راستش رو میگیم و لینک مستقیم جستجو تو هر فروشگاه رو میدیم.</p></article>
     </div>
   </section>
 
   <section class="how section">
-    <div class="section-head"><h2>PingYou چطور کار می‌کند؟</h2></div>
+    <div class="section-head"><h2>PingYou چجوری کار می‌کنه؟</h2></div>
     <div class="how-grid">
-      <article><span>۱</span><h3>بنویس</h3><p>با تایپ هر کلمه، پرجستجوترین عبارت‌های کاربران پیشنهاد می‌شود تا سریع‌تر به محصول درست برسی.</p></article>
-      <article><span>۲</span><h3>مقایسه کن</h3><p>قیمت‌های برگشتی از فروشگاه‌ها از ارزان‌ترین مرتب می‌شوند و ارزان‌ترین مشخص می‌شود.</p></article>
-      <article><span>۳</span><h3>از فروشگاه بخر</h3><p>خرید در خود فروشگاه انجام می‌شود. قیمت و موجودی نهایی را همان‌جا چک کن، چون ممکن است تغییر کرده باشد.</p></article>
+      <article><span>۱</span><h3>بنویس</h3><p>با تایپ هر کلمه، پرجستجوترین عبارتای کاربرا پیشنهاد میشه تا زودتر به محصول درست برسی.</p></article>
+      <article><span>۲</span><h3>مقایسه کن</h3><p>قیمتای برگشتی از فروشگاها از ارزون‌ترین مرتب میشن و ارزون‌ترین مشخص میشه.</p></article>
+      <article><span>۳</span><h3>از فروشگاه بخر</h3><p>خرید تو خود فروشگاه انجام میشه. قیمت و موجودی نهایی رو همون‌جا چک کن، چون ممکنه تغییر کرده باشه.</p></article>
     </div>
   </section>
 
   <section id="faq" class="section" aria-labelledby="faqTitle">
-    <div class="section-head"><h2 id="faqTitle">سوالات پرتکرار</h2></div>
+    <div class="section-head"><h2 id="faqTitle">سوال‌های پرتکرار</h2></div>
     <div id="faqList" class="faq-list"></div>
   </section>
 
   <section id="newsletter" class="section">
     <div class="panel newsletter-panel">
       <div>
-        <h2>از ارزان‌ترین‌ها جا نمان</h2>
-        <p class="muted">ایمیلت را بگذار تا وقتی خبرنامه راه افتاد، پیشنهادهای خوب را برایت بفرستیم. فعلاً روی همین دستگاه ذخیره می‌شود.</p>
+        <h2>از ارزون‌ترینا جا نمون</h2>
+        <p class="muted">ایمیلت رو بذار تا وقتی خبرنامه راه افتاد، پیشنهادای خوب رو برات بفرستیم. فعلا روی همین دستگاه ذخیره میشه.</p>
       </div>
       <form id="newsletterForm" class="inline-form">
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="honeypot">
         <label class="sr-only" for="newsletterEmail">ایمیل</label>
-        <input id="newsletterEmail" type="email" required placeholder="ایمیل تو">
+        <input id="newsletterEmail" type="email" required placeholder="ایمیلت">
         <button class="search-btn small" type="submit">عضویت</button>
       </form>
     </div>
   </section>
 
   <section class="section share-section" aria-labelledby="shareTitle">
-    <div class="section-head"><h2 id="shareTitle">PingYou را به دوستت معرفی کن</h2></div>
+    <div class="section-head"><h2 id="shareTitle">PingYou رو به دوستت معرفی کن</h2></div>
     <div class="share-row">
       <button id="shareCopy" class="ghost-btn" type="button">کپی لینک</button>
       <a id="shareTelegram" class="ghost-btn link-btn" target="_blank" rel="noopener">اشتراک در تلگرام</a>
@@ -230,10 +237,10 @@
 <footer>
   <div class="foot-brand">
     <img class="foot-logo" src="assets/logo-full.png" alt="PingYou پینگ‌یو" width="210"><p class="muted">پینگ‌یو، قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن</p>
-    <p class="muted">قیمت‌ها از فروشگاه‌ها گرفته می‌شوند و ممکن است تغییر کنند. قیمت نهایی همان است که در صفحه فروشگاه می‌بینی.</p>
+    <p class="muted">قیمتا از فروشگاها گرفته میشن و ممکنه تغییر کنند. قیمت نهایی همونیه که تو صفحه فروشگاه می‌بینی.</p>
   </div>
   <nav class="foot-links" aria-label="لینک‌های پایین سایت">
-    <a href="./">خانه</a><a href="#categories">دسته‌بندی‌ها</a><a href="#deals">پیشنهادها</a><a href="#blog">وبلاگ</a><a href="#faq">سوالات</a><a href="privacy.html">حریم خصوصی</a><a href="terms.html">قوانین استفاده</a><a href="admin/">مدیریت سایت</a>
+    <a href="./">خانه</a><a href="#categories">دسته‌بندی‌ها</a><a href="#deals">پیشنهادها</a><a href="#blog">وبلاگ</a><a href="#faq">سوالات</a><a href="privacy.html">حریم خصوصی</a><a href="terms.html">قانونای استفاده</a><a href="admin/">مدیریت سایت</a>
     <button id="copyBtn" class="text-btn" type="button">کپی لینک سایت</button>
   </nav>
 </footer>
