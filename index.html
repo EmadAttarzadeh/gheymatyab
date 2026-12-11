@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قیمت‌یاب | مقایسه قیمت و پیدا کردن ارزان‌ترین قیمت</title>
+<meta name="description" content="قیمت‌یاب قیمت محصول را در فروشگاه‌های آنلاین مقایسه می‌کند و ارزان‌ترین قیمت را اول نشان می‌دهد. نام محصول را بنویس و قیمت‌ها را ببین.">
+<link rel="canonical" href="https://gheymatyab.cv/">
+<meta name="theme-color" content="#0b6e4f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="قیمت‌یاب">
+<meta property="og:title" content="قیمت‌یاب | ارزان‌ترین قیمت را پیدا کن">
+<meta property="og:description" content="مقایسه زنده قیمت محصول در فروشگاه‌های آنلاین و نمایش ارزان‌ترین قیمت در اول لیست.">
+<meta property="og:url" content="https://gheymatyab.cv/">
+<meta property="og:locale" content="fa_IR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="قیمت‌یاب | ارزان‌ترین قیمت را پیدا کن">
+<meta name="twitter:description" content="مقایسه زنده قیمت محصول در فروشگاه‌های آنلاین.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6e4f'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3Eق%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"قیمت‌یاب","url":"https://gheymatyab.cv/","inLanguage":"fa-IR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://gheymatyab.cv/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
+</script>
+<script>
+(function(){try{var t=localStorage.getItem('gheymatyab-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">پرش به محتوای اصلی</a>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="قیمت‌یاب، صفحه اصلی">
+    <span class="logo" aria-hidden="true">ق</span>
+    <span class="brand-text">قیمت‌یاب<small>gheymatyab.cv</small></span>
+  </a>
+  <div class="top-actions">
+    <button id="shareBtn" class="icon-btn" type="button" aria-label="اشتراک‌گذاری سایت" title="اشتراک‌گذاری">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12L8.5 6.5M12 3l3.5 3.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="تغییر حالت روشن و تاریک" title="حالت روشن و تاریک">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <span class="eyebrow">مقایسه قیمت فروشگاه‌های آنلاین</span>
+    <h1>ارزان‌ترین <span class="accent">قیمت</span> را پیدا کن</h1>
+    <p id="announcement" class="announcement" hidden></p>
+    <p class="lead">نام محصول را بنویس. قیمت‌ها را زنده از فروشگاه‌های آنلاین می‌گیریم و از ارزان‌ترین به گران‌ترین مرتب می‌کنیم.</p>
+
+    <form id="searchForm" class="search-box" role="search" autocomplete="off">
+      <div class="combo">
+        <label class="sr-only" for="q">نام محصول</label>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" name="q" type="search" inputmode="search" enterkeyhint="search"
+               placeholder="مثلاً گوشی سامسونگ A55 یا ایرپاد پرو ۲"
+               role="combobox" aria-expanded="false" aria-controls="suggestList" aria-autocomplete="list" aria-activedescendant="">
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="پاک کردن جستجو" hidden>×</button>
+        <div id="suggestBox" class="suggest-box" hidden>
+          <p id="suggestLabel" class="suggest-label">پیشنهادهای محبوب</p>
+          <ul id="suggestList" role="listbox" aria-label="پیشنهادهای جستجو"></ul>
+        </div>
+      </div>
+      <button class="search-btn" type="submit">جستجوی قیمت</button>
+    </form>
+
+    <div id="recentWrap" class="chips-wrap" hidden>
+      <span class="chips-title">جستجوهای اخیر تو</span>
+      <div id="recentChips" class="chips"></div>
+      <button id="clearRecent" class="text-btn" type="button">پاک کردن</button>
+    </div>
+
+    <div class="chips-wrap">
+      <span class="chips-title">پرطرفدارها</span>
+      <div id="popularChips" class="chips"></div>
+    </div>
+
+    <ul class="trust">
+      <li>مرتب‌سازی از ارزان‌ترین</li>
+      <li>بدون ثبت‌نام</li>
+      <li>لینک مستقیم خرید از فروشگاه</li>
+    </ul>
+  </section>
+
+  <nav class="categories" aria-label="دسته‌بندی‌های پرجستجو">
+    <button class="cat" type="button" data-q="گوشی موبایل"><span class="ic" aria-hidden="true">📱</span><b>موبایل</b><small>گوشی و تبلت</small></button>
+    <button class="cat" type="button" data-q="لپ تاپ"><span class="ic" aria-hidden="true">💻</span><b>لپ‌تاپ</b><small>کامپیوتر و لوازم</small></button>
+    <button class="cat" type="button" data-q="ایرپاد"><span class="ic" aria-hidden="true">🎧</span><b>هدفون</b><small>ایرپاد و هدست</small></button>
+    <button class="cat" type="button" data-q="تلویزیون"><span class="ic" aria-hidden="true">📺</span><b>تلویزیون</b><small>صوتی و تصویری</small></button>
+    <button class="cat" type="button" data-q="ساعت هوشمند"><span class="ic" aria-hidden="true">⌚</span><b>ساعت هوشمند</b><small>گجت پوشیدنی</small></button>
+    <button class="cat" type="button" data-q="کنسول بازی"><span class="ic" aria-hidden="true">🎮</span><b>بازی</b><small>کنسول و دسته</small></button>
+  </nav>
+
+  <section id="status" class="status" aria-live="polite" hidden></section>
+
+  <section id="resultsSection" hidden aria-labelledby="resultsTitle">
+    <div class="results-head">
+      <h2 id="resultsTitle">نتیجه‌ها</h2>
+      <p id="resultsMeta" class="muted"></p>
+    </div>
+
+    <div id="summary" class="summary" aria-label="خلاصه قیمت‌ها"></div>
+
+    <div class="toolbar" aria-label="فیلتر و مرتب‌سازی">
+      <label class="field">منبع
+        <select id="sourceFilter">
+          <option value="all">همه منابع</option>
+          <option value="torob">ترب</option>
+          <option value="digikala">دیجی‌کالا</option>
+        </select>
+      </label>
+      <label class="check"><input id="hideAccessories" type="checkbox" checked> پنهان کردن لوازم جانبی</label>
+      <label class="check"><input id="newOnly" type="checkbox"> فقط کالای نو</label>
+      <button id="sortBtn" class="ghost-btn" type="button" aria-pressed="false">ارزان‌ترین اول ↓</button>
+    </div>
+
+    <div id="cards" class="cards"></div>
+    <p id="emptyFiltered" class="empty" hidden>با این فیلترها چیزی نماند. فیلترها را کمتر کن.</p>
+  </section>
+
+  <section id="fallback" class="fallback" hidden aria-labelledby="fallbackTitle">
+    <h2 id="fallbackTitle">قیمت زنده از منبع‌ها برنگشت</h2>
+    <p>ممکن است فروشگاه‌ها درخواست مستقیم مرورگر را بسته باشند. قیمت ساختگی نشان نمی‌دهیم. با این لینک‌ها همان جستجو را مستقیم در هر فروشگاه ببین.</p>
+    <div id="fallbackLinks" class="fallback-links"></div>
+  </section>
+
+  <section class="features">
+    <h2>چرا قیمت‌یاب؟</h2>
+    <div class="feat-grid">
+      <article><h3>ارزان‌ترین، اول</h3><p>نتیجه‌ها خودکار از ارزان‌ترین قیمت مرتب می‌شوند تا برای پیدا کردن بهترین قیمت کل لیست را نگردی.</p></article>
+      <article><h3>پیشنهاد زنده هنگام تایپ</h3><p>با نوشتن هر کلمه، پرجستجوترین عبارت‌های کاربران پیشنهاد می‌شود و سریع‌تر به محصول درست می‌رسی.</p></article>
+      <article><h3>بدون قیمت ساختگی</h3><p>اگر فروشگاه‌ها جواب ندهند، صادقانه می‌گوییم و لینک مستقیم جستجو در هر فروشگاه را می‌دهیم.</p></article>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>قیمت‌یاب چطور کار می‌کند؟</h2>
+    <div class="how-grid">
+      <article><span>۱</span><h3>بنویس</h3><p>با تایپ هر کلمه، پرجستجوترین عبارت‌های کاربران پیشنهاد می‌شود تا سریع‌تر به محصول درست برسی.</p></article>
+      <article><span>۲</span><h3>مقایسه کن</h3><p>قیمت‌های برگشتی از ترب و دیجی‌کالا از ارزان‌ترین مرتب می‌شوند و ارزان‌ترین مشخص می‌شود.</p></article>
+      <article><span>۳</span><h3>از فروشگاه بخر</h3><p>خرید در خود فروشگاه انجام می‌شود. قیمت و موجودی نهایی را همان‌جا چک کن، چون ممکن است تغییر کرده باشد.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>قیمت‌یاب</strong> <span dir="ltr">gheymatyab.cv</span></p>
+  <p class="muted">قیمت‌ها از فروشگاه‌ها گرفته می‌شوند و ممکن است تغییر کنند. قیمت نهایی همان است که در صفحه فروشگاه می‌بینی.</p>
+  <nav class="foot-links" aria-label="لینک‌های پایین سایت">
+    <a href="./">خانه</a><a href="#main">جستجوی قیمت</a><a href="admin/">مدیریت سایت</a>
+    <button id="copyBtn" class="text-btn" type="button">کپی لینک سایت</button>
+  </nav>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js" defer></script>
+</body>
+</html>

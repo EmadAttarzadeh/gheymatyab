@@ -1,0 +1,56 @@
+backend:
+  name: github
+  repo: EmadAttarzadeh/gheymatyab
+  branch: main
+  # base_url and auth_endpoint must point to a deployed OAuth provider
+  # (for example a Netlify site with GitHub OAuth, or decap-cms-github-oauth-provider).
+  # Until that is configured, CMS login will not work. See README.md.
+  # base_url: https://your-oauth-provider.example.com
+  # auth_endpoint: auth
+
+site_url: https://gheymatyab.cv
+display_url: https://gheymatyab.cv
+media_folder: assets/uploads
+public_folder: /assets/uploads
+locale: fa
+slug:
+  encoding: unicode
+  clean_accents: true
+
+collections:
+  - name: pages
+    label: صفحه‌ها
+    folder: content/pages
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: عنوان, name: title, widget: string }
+      - { label: توضیح, name: description, widget: text, required: false }
+      - { label: متن صفحه, name: body, widget: markdown }
+
+  - name: blog
+    label: وبلاگ
+    folder: content/blog
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: عنوان, name: title, widget: string }
+      - { label: تاریخ, name: date, widget: datetime }
+      - { label: توضیح, name: description, widget: text, required: false }
+      - { label: تصویر, name: image, widget: image, required: false }
+      - { label: متن, name: body, widget: markdown }
+
+  - name: settings
+    label: تنظیمات سایت
+    files:
+      - name: site_settings
+        label: تنظیمات کلی
+        file: content/settings.json
+        fields:
+          - { label: عنوان سایت, name: site_title, widget: string }
+          - { label: شعار, name: tagline, widget: string, required: false }
+          - { label: اطلاعیه بالای سایت, name: announcement, widget: string, required: false }
+          - label: جستجوهای پرطرفدار
+            name: popular_searches
+            widget: list
+            field: { label: عبارت جستجو, name: term, widget: string }
