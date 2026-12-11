@@ -143,6 +143,7 @@ h1 .accent::after{content:"";position:absolute;right:0;left:0;bottom:4px;height:
 html[data-theme="dark"] .tool-btn.on{background:#33121c}
 .tool-btn.compare-on{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
 .card img{width:100%;height:172px;object-fit:contain;background:#fff;border-radius:12px;margin-top:26px}
+.card-placeholder{height:172px;margin-top:26px;border-radius:12px;background:var(--accent-soft);color:var(--brand);display:grid;place-items:center}
 .card h3{margin:0;font-size:16px;line-height:1.7;font-weight:700}
 .card:not(:has(img)) h3{margin-top:30px}
 .meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
