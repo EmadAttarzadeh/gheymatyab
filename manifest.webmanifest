@@ -1,7 +1,7 @@
 {
-  "name": "قیمت‌یاب",
-  "short_name": "قیمت‌یاب",
-  "description": "مقایسه قیمت و پیدا کردن ارزان‌ترین قیمت محصول",
+  "name": "PingYou پینگ‌یو",
+  "short_name": "PingYou",
+  "description": "پینگ‌یو، قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "/",
