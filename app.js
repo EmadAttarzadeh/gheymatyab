@@ -655,7 +655,7 @@ function cleanItem(it,source,sourceName){
   const verified=serverVerified(it)||Object.keys(KNOWN_STORES).some(d=>{const h=hostOf(url);return h===d||h.endsWith('.'+d);});
   const hasContact=Object.keys(contacts).length>0;
   if(shop==='فروشنده آنلاین'&&!url&&!hasContact)return null; /* قیمت بدون فروشنده و لینک یا تماس نشون داده نمیشه */
-  let title=decodeText(it.title).slice(0,220);
+  let title=decodeText(it.title).replace(/\s*(از\s*)?[۰-۹0-9]{1,3}(?:[,٬٫][۰-۹0-9]{3})+\s*تومان\s*$/,'').trim().slice(0,220);
   AGGREGATOR_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
     title,price:Math.round(num(it.price)),
@@ -667,17 +667,17 @@ function cleanItem(it,source,sourceName){
   };
 }
 function torobItems(data,sourceName){
-  const arr=[data?.results,data?.data?.results,data?.products,
+  const arr=[data?.results,data?.data?.results,data?.products,data?.items,
     data?.nextData?.props?.pageProps?.products,
-    data?.props?.pageProps?.products].find(a=>Array.isArray(a)&&a.length)||[];
+    data?.props?.pageProps?.products].filter(a=>Array.isArray(a)).flat();
   if(!Array.isArray(arr))return[];
   return arr.map(it=>{
     const title=it.name1||pick(it,['name','title','title_fa']);
     const url=pick(it,['web_client_absolute_url','absolute_url','url','link']);
     const city=it.delivery_city_name&&it.delivery_city_name!=='None'?it.delivery_city_name:pick(it,['city','shop_city']);
     return cleanItem({
-      title,price:pick(it,['price','min_price','price_min','selling_price']),
-      shop:pick(it,['shop','shop_name','shopName','seller_name','shop_text']),city,
+      title,price:pick(it,['price','price_text','min_price','price_min','selling_price']),
+      shop:pick(it,['shop','shop_name','shopName','seller_name','seller','shop_text']),city,
       telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:pick(it,['image_url','image','img_url']),
       url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):''
@@ -714,7 +714,7 @@ function htmlItems(data,source,sourceName){
   return items;
 }
 function digikalaItems(data,sourceName){
-  const arr=data?.data?.products||data?.products||data?.data?.items||[];
+  const arr=[data?.data?.products,data?.products,data?.results,data?.data?.items,data?.items].filter(a=>Array.isArray(a)).flat();
   if(!Array.isArray(arr))return[];
   return arr.map(it=>{
     const variant=it.default_variant||{};
@@ -731,11 +731,11 @@ function digikalaItems(data,sourceName){
   }).filter(Boolean);
 }
 function genericItems(data,source,sourceName){
-  const arr=Array.isArray(data)?data:(data?.items||data?.results||data?.products||[]);
+  const arr=Array.isArray(data)?data:[data?.items,data?.results,data?.products,data?.data?.items,data?.data?.results,data?.data?.products].filter(a=>Array.isArray(a)).flat();
   if(!Array.isArray(arr))return[];
   return arr.map(it=>cleanItem({
-    title:String(pick(it,['title','name','title_fa'])||'').replace(/ /g,' ').replace(/\s+/g,' ').trim(),
-    price:pick(it,['price','min_price','selling_price','price_text']),
+    title:String(pick(it,['title','name1','name','title_fa'])||'').replace(/ /g,' ').replace(/\s+/g,' ').trim(),
+    price:pick(it,['price','price_text','min_price','selling_price']),
     shop:pick(it,['shop','shop_name','seller','seller_name','shop_text']),
     city:pick(it,['city','shop_city']),
     image:pick(it,['image','image_url','img_url','thumbnail']),
