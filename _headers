@@ -7,5 +7,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' https://suggestqueries.google.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+/control-mg068x49urk0/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 /admin/*
   X-Robots-Tag: noindex, nofollow
