@@ -542,7 +542,7 @@ function classifyLink(u){
 }
 function extractContacts(it,urlRaw){
   const contacts={};
-  const nested=(it&&typeof it.contacts==='object'&&it.contacts)||{};
+  const nested={...((it&&typeof it.contact==='object'&&it.contact)||{}),...((it&&typeof it.contacts==='object'&&it.contacts)||{})};
   const seller=(it&&typeof it.seller==='object'&&it.seller)||{};
   const candidates=[
     it&&it.telegram,it&&it.telegram_url,it&&it.telegram_link,nested.telegram,seller.telegram,
@@ -581,6 +581,8 @@ function extractContacts(it,urlRaw){
   const addr=tail.match(/آدرس[^<]{0,20}<[^>]+>\s*([^<]{5,160})/)||tail.match(/آدرس[:：]\s*([^<\n]{5,160})/);
   if(addr&&!contacts.address)contacts.address=decodeText(addr[1]);
   if(it?.address&&!contacts.address)contacts.address=decodeText(it.address);
+  if(nested.address&&!contacts.address)contacts.address=decodeText(nested.address);
+  if(nested.map&&!contacts.map){const m=classifyLink(nested.map);if(m)contacts.map=m.href;}
   return contacts;
 }
 function cleanSpecs(v){
@@ -773,11 +775,11 @@ function digikalaItems(data,sourceName){
   }).filter(Boolean);
 }
 function genericItems(data,source,sourceName){
-  const arr=Array.isArray(data)?data:[data?.items,data?.results,data?.products,data?.data?.items,data?.data?.results,data?.data?.products].filter(a=>Array.isArray(a)).flat();
+  const arr=Array.isArray(data)?data:[data?.sellers,data?.stores,data?.items,data?.results,data?.products,data?.data?.sellers,data?.data?.stores,data?.data?.items,data?.data?.results,data?.data?.products].filter(a=>Array.isArray(a)).flat();
   if(!Array.isArray(arr))return[];
   return arr.map(it=>cleanItem({
     title:String(pick(it,['title','name1','name','title_fa'])||'').replace(/ /g,' ').replace(/\s+/g,' ').trim(),
-    price:pick(it,['price','price_text','min_price','selling_price']),
+    price:pick(it,['price','priceText','price_text','min_price','selling_price']),
     shop:pick(it,['shop','shop_name','seller','seller_name','shop_text']),
     city:pick(it,['city','shop_city']),
     image:pick(it,['image','image_url','img_url','thumbnail']),
@@ -796,6 +798,8 @@ async function searchViaApi(q,retried){
   const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q),20000);
   const sources=data?.sources||{};
   const items=[];
+  /* پاسخ تازه سرور فروشنده‌ها رو بالای پاسخ میده: sellers/stores/results */
+  items.push(...genericItems(data,'sellers',SOURCE_LABELS[0]));
   Object.keys(sources).forEach((key,i)=>{
     const payload=sources[key];if(!payload)return;
     const label=SOURCE_LABELS[i]||('منبع '+(i+1));
@@ -815,6 +819,8 @@ async function searchViaApi(q,retried){
   });
   if(!items.length&&data?.torob)items.push(...torobItems(data.torob,SOURCE_LABELS[0]));
   if(!items.length&&data?.digikala)items.push(...digikalaItems(data.digikala,SOURCE_LABELS[1]));
+  const seenItems=new Set();
+  for(let i=items.length-1;i>=0;i--){const it=items[i];const k=(it.url||'')+'|'+norm(it.title)+'|'+it.price+'|'+norm(it.shop);if(seenItems.has(k))items.splice(i,1);else seenItems.add(k);}
   const cacheKey='pingyou-lastgood:'+norm(q);
   if(items.length){try{store.set(cacheKey,{at:Date.now(),items:items.slice(0,60)});}catch(e){}}
   else if(!retried){
