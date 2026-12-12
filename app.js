@@ -1214,6 +1214,7 @@ $('#favBtn').addEventListener('click',()=>$('#favorites').scrollIntoView({behavi
 
 /* ===== نتیجه‌ها ===== */
 let allItems=[],currentQuery='',sortAsc=true;
+const PAGE_SIZE=12;let shownCount=PAGE_SIZE,currentItems=[],currentCheapest=null,loadObserver=null;
 function directLinks(q){return[];} /* لینک صفحه جستجو به جای محصول نمیاد */
 function visibleItems(){
   const src=$('#sourceFilter').value;
@@ -1229,9 +1230,33 @@ function visibleItems(){
   items.sort((a,b)=>a._tier-b._tier||(sortAsc?a.price-b.price:b.price-a.price)||b._score-a._score);
   return items;
 }
-function renderResults(scroll=true){
+function updateLoadMore(){
+  const wrap=$('#loadMoreWrap'),total=currentItems.length;
+  wrap.hidden=!total;
+  $('#shownCount').textContent=faNum(Math.min(shownCount,total))+' از '+faNum(total)+' نتیجه نشون داده شده';
+  $('#loadMoreBtn').hidden=shownCount>=total;
+  if(loadObserver)loadObserver.disconnect();
+  if(shownCount<total&&'IntersectionObserver' in window){
+    loadObserver=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadMoreResults();},{rootMargin:'700px 0px'});
+    loadObserver.observe($('#loadMoreSentinel'));
+  }
+}
+function appendBatch(from,to){
+  const frag=document.createDocumentFragment();
+  currentItems.slice(from,to).forEach((it,i)=>frag.appendChild(productCard(it,from+i+1,sortAsc&&it.price===currentCheapest)));
+  $('#cards').appendChild(frag);
+}
+function loadMoreResults(){
+  if(shownCount>=currentItems.length)return;
+  const from=shownCount;shownCount=Math.min(currentItems.length,shownCount+PAGE_SIZE);
+  appendBatch(from,shownCount);updateLoadMore();
+}
+$('#loadMoreBtn').addEventListener('click',loadMoreResults);
+function renderResults(scroll=true,reset=scroll){
   if(!allItems.length)return;
-  const items=visibleItems();
+  const items=visibleItems();currentItems=items;
+  if(reset)shownCount=PAGE_SIZE;
+  shownCount=Math.max(PAGE_SIZE,Math.min(shownCount,items.length||PAGE_SIZE));
   $('#resultsSection').hidden=false;
   $('#resultsTitle').textContent='قیمتای «'+currentQuery+'»';
   const shopCount=new Set(items.map(i=>i.shop)).size;
@@ -1253,17 +1278,17 @@ function renderResults(scroll=true){
       d.append(s,b);summary.appendChild(d);
     });
   }
-  const cheapest=prices.length?prices[0]:null;
-  $('#cards').replaceChildren(...items.map((it,i)=>productCard(it,i+1,sortAsc&&it.price===cheapest)));
+  currentCheapest=prices.length?prices[0]:null;
+  $('#cards').replaceChildren();appendBatch(0,Math.min(shownCount,items.length));updateLoadMore();
   $('#emptyFiltered').hidden=items.length>0;
   if(scroll)$('#resultsSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
-['sourceFilter','hideAccessories','newOnly'].forEach(id=>$('#'+id).addEventListener('change',()=>renderResults(false)));
+['sourceFilter','hideAccessories','newOnly'].forEach(id=>$('#'+id).addEventListener('change',()=>renderResults(false,true)));
 $('#sortBtn').addEventListener('click',()=>{
   sortAsc=!sortAsc;
   $('#sortBtn').textContent=sortAsc?'ارزون‌ترین اول ↓':'گرون‌ترین اول ↑';
   $('#sortBtn').setAttribute('aria-pressed',String(!sortAsc));
-  renderResults(false);
+  renderResults(false,true);
 });
 function rebuildSourceFilter(){
   const sel=$('#sourceFilter');const current=sel.value;

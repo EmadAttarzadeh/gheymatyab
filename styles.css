@@ -409,3 +409,5 @@ img,svg,video{max-width:100%}
   .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   .section-head h2,.results-head h2{overflow-wrap:anywhere}
 }
+
+.load-more{display:grid;justify-items:center;gap:8px;margin:22px 0 8px;text-align:center}.load-more p{margin:0}#loadMoreSentinel{width:1px;height:1px}

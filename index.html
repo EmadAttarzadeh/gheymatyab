@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://pingyou.ir/assets/logo.webp">
 <meta name="twitter:title" content="PingYou | قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن">
 <meta name="twitter:description" content="مقایسه زنده قیمت محصول تو فروشگاهای آنلاین.">
-<link rel="manifest" href="/manifest.webmanifest?v=11">
+<link rel="manifest" href="/manifest.webmanifest?v=12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PingYou">
@@ -37,7 +37,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://gheymatyab-api.freemasonry.workers.dev" crossorigin>
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"PingYou","alternateName":"پینگ‌یو","logo":"https://pingyou.ir/assets/logo.webp","slogan":"قیمت رو پینگ کن، ارزون‌ترین رو پیدا کن","url":"https://pingyou.ir/","inLanguage":"fa-IR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://pingyou.ir/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
 </script>
@@ -165,6 +165,11 @@
     </div>
     <div id="cards" class="cards"></div>
     <p id="emptyFiltered" class="empty" hidden>با این فیلترها چیزی نمونه. فیلترها رو کمتر کن.</p>
+    <div id="loadMoreWrap" class="load-more" hidden>
+      <p id="shownCount" class="muted" aria-live="polite"></p>
+      <button id="loadMoreBtn" class="ghost-btn" type="button">نمایش نتیجه‌های بیشتر</button>
+      <div id="loadMoreSentinel" aria-hidden="true"></div>
+    </div>
   </section>
 
   <section id="fallback" class="fallback" hidden aria-labelledby="fallbackTitle">
@@ -295,6 +300,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 </body>
 </html>
