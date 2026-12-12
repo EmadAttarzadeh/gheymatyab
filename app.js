@@ -821,6 +821,15 @@ async function searchViaApi(q,retried){
   if(!items.length&&data?.digikala)items.push(...digikalaItems(data.digikala,SOURCE_LABELS[1]));
   const seenItems=new Set();
   for(let i=items.length-1;i>=0;i--){const it=items[i];const k=(it.url||'')+'|'+norm(it.title)+'|'+it.price+'|'+norm(it.shop);if(seenItems.has(k))items.splice(i,1);else seenItems.add(k);}
+  /* نتایج کم: یک جستجوی مکمل با حذف کلمات عمومی/مترادف و ادغام، برای پوشش بیشتر منابع */
+  if(items.length&&items.length<8&&!retried){
+    const broad=q.replace(/^(گوشی|خرید|قیمت)\s+/,'').replace('ظرف غذا','کاسه غذا').replace('ظرف غذای','کاسه غذای');
+    if(broad&&broad!==q){
+      const extra=await searchViaApi(broad,true).catch(()=>[]);
+      const keys=new Set(items.map(it=>(it.url||'')+'|'+norm(it.title)+'|'+it.price+'|'+norm(it.shop)));
+      extra.forEach(it=>{const k=(it.url||'')+'|'+norm(it.title)+'|'+it.price+'|'+norm(it.shop);if(!keys.has(k)){keys.add(k);items.push(it);}});
+    }
+  }
   const cacheKey='pingyou-lastgood:'+norm(q);
   if(items.length){try{store.set(cacheKey,{at:Date.now(),items:items.slice(0,60)});}catch(e){}}
   else if(!retried){
@@ -1329,6 +1338,9 @@ async function doSearch(raw){
   const p=document.createElement('p');p.textContent='داریم قیمتای «'+q+'» رو از فروشگاها می‌گیریم...';
   status.append(spinner,p);
   $('#resultsSection').hidden=true;$('#fallback').hidden=true;
+  /* نمایش فوری آخرین نتیجه سالم همان جستجو، بعد به‌روزرسانی زنده */
+  const stale=store.get('pingyou-lastgood:'+norm(q),null);
+  if(stale?.items?.length){allItems=stale.items;rebuildSourceFilter();renderResults(false);p.textContent='داریم قیمتا رو تازه می‌کنیم...';}
   status.scrollIntoView({behavior:'smooth',block:'center'});
   try{
     allItems=API_BASE?await searchViaApi(q):await searchDirect(q);
