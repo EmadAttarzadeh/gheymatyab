@@ -917,14 +917,24 @@ $('#compareOpen').addEventListener('click',()=>{
 
 /* ===== مشخصات فنی مقایسه ===== */
 function preserveTechTerms(t){return String(t||'').replace(/چهار\s*جی/g,'4G').replace(/پنج\s*جی/g,'5G').replace(/وای[‌\s-]*فای/g,'WiFi').replace(/بلوتوثی/g,'Bluetooth').replace(/بلوتوث/g,'Bluetooth').replace(/یو\s*اس\s*بی/g,'USB').replace(/اچ\s*دی\s*ام\s*آی/g,'HDMI')}
-const SPEC_LABELS={display:'نمایشگر',screen:'نمایشگر',chipset:'پردازنده',cpu:'پردازنده (CPU)',ram:'حافظه (RAM)',memory:'حافظه (RAM)',storage:'حافظه داخلی',camera:'دوربین',main_camera:'دوربین اصلی',selfie:'دوربین سلفی',battery:'باتری',weight:'وزن',os:'سیستم عامل',dimensions:'ابعاد',resolution:'وضوح تصویر',refresh_rate:'نرخ نوسازی',charging:'شارژ',network:'شبکه',sim:'سیم کارت',brand:'برند',model:'مدل',release:'سال عرضه',gpu:'پردازنده گرافیکی (GPU)',sensors:'حسگرها',water_resistance:'مقاومت در برابر آب',colors:'رنگ ها'};
+const SPEC_LABELS={display:'نمایشگر',screen:'نمایشگر',size:'اندازه',chipset:'پردازنده',cpu:'پردازنده (CPU)',ram:'حافظه (RAM)',memory:'حافظه (RAM)',storage:'حافظه داخلی',camera:'دوربین',main_camera:'دوربین اصلی',frontcamera:'دوربین سلفی',front_camera:'دوربین سلفی',selfie:'دوربین سلفی',battery:'باتری',weight:'وزن',os:'سیستم عامل',dimensions:'ابعاد',resolution:'وضوح تصویر',refresh_rate:'نرخ نوسازی',refreshrate:'نرخ نوسازی',charging:'شارژ',network:'شبکه',sim:'سیم کارت',brand:'برند',model:'مدل',release:'سال عرضه',gpu:'پردازنده گرافیکی (GPU)',sensors:'حسگرها',water_resistance:'مقاومت در برابر آب',colors:'رنگ ها',color:'رنگ',material:'جنس',capacity:'ظرفیت',power:'توان',voltage:'ولتاژ',ports:'درگاه ها',connectivity:'اتصال',panel:'پنل',brightness:'روشنایی',contrast:'کنتراست',response_time:'زمان پاسخ',speaker:'بلندگو',warranty:'گارانتی',origin:'کشور سازنده',type:'نوع',features:'ویژگی ها',description:'توضیحات',sound:'صدا',bluetooth:'Bluetooth',wifi:'WiFi',usb:'USB',hdmi:'HDMI'};
 function specsFromTitle(title){
   const t=faDigits(title);const out={};
   const ram=t.match(/(?:رم|RAM)\s*([0-9]+)\s*(?:گیگ|GB)/i)||t.match(/([0-9]+)\s*\/\s*([0-9]+)\s*(?:گیگ|GB)/i);
   if(ram)out['حافظه (RAM)']=ram[1]+' گیگابایت';
   const st=t.match(/(?:حافظه|ظرفیت)\s*([0-9]+)\s*(?:گیگ|GB|ترابایت|TB)/i)||t.match(/([0-9]+)\s*(?:گیگابایت|GB)\b/i);
   if(st)out['حافظه داخلی']=st[1]+' گیگابایت';
-  if(/5G/i.test(t))out['شبکه']='5G';
+  if(/5G/i.test(t))out['شبکه']='5G'; else if(/4G/i.test(t))out['شبکه']='4G';
+  const inch=t.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:اینچ|inch|")/i); if(inch)out['اندازه نمایشگر']=inch[1]+' اینچ';
+  const res=t.match(/\b(8K|4K|QHD|FHD|Full HD|UHD|HD)\b/i); if(res)out['وضوح تصویر']=res[1].toUpperCase();
+  const panel=t.match(/\b(OLED|QLED|Mini LED|IPS|VA|TN|AMOLED|Super AMOLED)\b/i); if(panel)out['پنل']=panel[1];
+  const hz=t.match(/([0-9]+)\s*(?:هرتز|Hz)/i); if(hz)out['نرخ نوسازی']=hz[1]+' هرتز';
+  const cap=t.match(/([0-9]+(?:\.[0-9]+)?)\s*(لیتر|کیلوگرم|کیلو|گرم|میلی لیتر|ml|kg|L)\b/i); if(cap)out['ظرفیت']=cap[1]+' '+cap[2];
+  const watt=t.match(/([0-9]+)\s*(?:وات|W)\b/i); if(watt)out['توان']=watt[1]+' وات';
+  const mat=t.match(/(استیل|پلاستیک|سرامیک|شیشه|چوب|فلزی|سیلیکون|چرم|پارچه)/); if(mat)out['جنس']=mat[1];
+  const col=t.match(/(مشکی|سفید|آبی|قرمز|سبز|خاکستری|نقره ای|طلایی|صورتی|کرم)/); if(col)out['رنگ']=col[1];
+  const ports=[]; ['HDMI','USB','USB-C','Bluetooth','WiFi'].forEach(x=>{if(new RegExp(x,'i').test(t))ports.push(x)}); if(ports.length)out['اتصال و درگاه']=ports.join('، ');
+  const model=t.match(/\b[A-Z]{1,4}[0-9]{2,}[A-Z0-9-]*\b/); if(model)out['مدل']=model[0];
   return out;
 }
 function normalizeSpecs(data){
@@ -938,7 +948,11 @@ function normalizeSpecs(data){
     if(v==null||typeof v==='object')return;
     const label=SPEC_LABELS[String(k).toLowerCase()]||k;
     if(['sources','source','query','title','name'].includes(String(k).toLowerCase()))return;
-    out[label]=preserveTechTerms(String(v).slice(0,160));
+    let val=preserveTechTerms(String(v).replace(/\s+/g,' ').trim());
+    if(!val||val.length>220||/[{}]|ویرایش|منتقد|اشتراک‌گذاری|\[\s*[0-9]+\s*\]/.test(val))return;
+    if(label==='دوربین'&&!/مگاپیکسل|MP|f\//i.test(val))return;
+    if(label==='حافظه (RAM)')val=val.replace(/^and\s+/i,'');
+    out[label]=val.slice(0,220);
   });
   return out;
 }
@@ -954,12 +968,19 @@ function specsRelevant(title,specs){
   return true;
 }
 async function fetchSpecs(it){
-  try{
-    const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/specs?q='+encodeURIComponent(it.title),15000);
-    const specs=normalizeSpecs(data);
-    if(Object.keys(specs).length&&specsRelevant(it.title,specs))return{specs,fromTitle:false};
-  }catch(e){}
-  return{specs:specsFromTitle(it.title),fromTitle:true};
+  const fromTitle=specsFromTitle(it.title);
+  const queries=[it.title,it.title.replace(/^(مانیتور|تلویزیون|گوشی|موبایل)\s+/,'')];
+  for(const q of [...new Set(queries)]){
+    try{
+      const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/specs?q='+encodeURIComponent(q),15000);
+      let specs=normalizeSpecs(data);
+      if(!specsRelevant(it.title,specs))specs={};
+      if(!/گوشی|موبایل|تبلت|لپ|ساعت هوشمند|هدفون|phone|tablet|laptop/i.test(it.title))delete specs['باتری'];
+      specs={...fromTitle,...specs};
+      if(Object.keys(specs).length)return{specs,fromTitle:Object.keys(specs).length===Object.keys(fromTitle).length};
+    }catch(e){}
+  }
+  return{specs:fromTitle,fromTitle:true};
 }
 async function renderSpecsTab(container,items){
   container.replaceChildren();
