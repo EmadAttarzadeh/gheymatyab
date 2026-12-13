@@ -698,7 +698,8 @@ function cleanItem(it,source,sourceName){
   const shop=shopNameFrom(it,url).slice(0,80);
   const verified=serverVerified(it)||Object.keys(KNOWN_STORES).some(d=>{const h=hostOf(url);return h===d||h.endsWith('.'+d);});
   const hasContact=Object.keys(contacts).length>0;
-  if(shop==='فروشنده آنلاین'&&!url&&!hasContact)return null; /* قیمت بدون فروشنده و لینک یا تماس نشون داده نمیشه */
+  const resolveUrl=typeof it.resolveUrl==='string'&&it.resolveUrl.startsWith('/resolve?')?it.resolveUrl:'';
+  if(shop==='فروشنده آنلاین'&&!url&&!hasContact&&!resolveUrl&&!it.contactPending)return null;
   let title=decodeText(it.title).replace(/\s*(از\s*)?[۰-۹0-9]{1,3}(?:[,٬٫][۰-۹0-9]{3})+\s*تومان\s*$/,'').trim().slice(0,220);
   AGGREGATOR_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
@@ -707,7 +708,7 @@ function cleanItem(it,source,sourceName){
     shop,verified,
     city:String(it.city||'').slice(0,40),
     image:safeUrl(it.image||''),
-    url,contacts,specs:cleanSpecs(it.specs||it.specifications)
+    url,contacts,resolveUrl,specs:cleanSpecs(it.specs||it.specifications)
   };
 }
 function torobItems(data,sourceName){
@@ -722,7 +723,7 @@ function torobItems(data,sourceName){
     return cleanItem({
       title,price:pick(it,['price','price_text','min_price','price_min','selling_price']),
       shop:pick(it,['shop','shop_name','shopName','seller_name','seller','shop_text']),city,
-      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
+      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,resolveUrl:it.resolveUrl,contactPending:it.contactPending,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:pick(it,['image_url','image','img_url']),
       url:url?(String(url).startsWith('http')?String(url):'https://torob.com'+url):''
     },'s1',sourceName);
@@ -768,14 +769,14 @@ function digikalaItems(data,sourceName){
     return cleanItem({
       title:pick(it,['title_fa','title','name']),price,
       shop:pick(it,['shop','shop_name'])||variant.seller?.title,city:'',
-      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
+      telegram:pick(it,['telegram','telegram_url']),whatsapp:pick(it,['whatsapp','whatsapp_url']),phone:pick(it,['phone','mobile']),contact:pick(it,['contact','seller_contact']),contacts:it.contacts,seller:it.seller,_dbg:it._dbg,resolveUrl:it.resolveUrl,contactPending:it.contactPending,specs:it.specs,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
       image:it.images?.main?.url?.[0]||pick(it,['image','image_url']),
       url:uri?(String(uri).startsWith('http')?String(uri):'https://www.digikala.com'+uri):''
     },'s2',sourceName);
   }).filter(Boolean);
 }
 function genericItems(data,source,sourceName){
-  const arr=Array.isArray(data)?data:[data?.sellers,data?.stores,data?.items,data?.results,data?.products,data?.data?.sellers,data?.data?.stores,data?.data?.items,data?.data?.results,data?.data?.products].filter(a=>Array.isArray(a)).flat();
+  const arr=Array.isArray(data)?data:(Array.isArray(data?.sellers)?data.sellers:[data?.stores,data?.items,data?.results,data?.products,data?.data?.sellers,data?.data?.stores,data?.data?.items,data?.data?.results,data?.data?.products].find(a=>Array.isArray(a))||[]);
   if(!Array.isArray(arr))return[];
   return arr.map(it=>cleanItem({
     title:String(pick(it,['title','name1','name','title_fa'])||'').replace(/ /g,' ').replace(/\s+/g,' ').trim(),
@@ -789,13 +790,13 @@ function genericItems(data,source,sourceName){
     instagram:pick(it,['instagram','instagram_url']),
     phone:pick(it,['phone','mobile','tel']),
     contact:pick(it,['contact','seller_contact','shop_contact']),
-    contacts:it.contacts,seller:it.seller,_dbg:it._dbg,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
+    contacts:it.contacts,seller:it.seller,_dbg:it._dbg,resolveUrl:it.resolveUrl,contactPending:it.contactPending,verified:it.verified,trusted:it.trusted,is_verified:it.is_verified,
     specs:it.specs||it.specifications
   },source,sourceName)).filter(Boolean);
 }
 /* سرور واسط: پاسخ {sources:{...}} با کلیدهای داخلی، برچسب نمایشی همیشه عمومی هست */
 async function searchViaApi(q,retried){
-  const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q),20000);
+  const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q)+'&limit=80&resolve=0',35000);
   const sources=data?.sources||{};
   const items=[];
   /* پاسخ تازه سرور فروشنده‌ها رو بالای پاسخ میده: sellers/stores/results */
@@ -1062,6 +1063,17 @@ function contactBtn(label,href,cls){
 }
 function openProductDetail(it,push=true){
   if(!it)return;
+  if(it.resolveUrl&&!it._resolved&&!exactProductUrl(it.url||'')&&!Object.keys(it.contacts||{}).length){
+    it._resolved=true;
+    fetchJSON(API_BASE.replace(/\/$/,'')+it.resolveUrl,20000).then(d=>{
+      const fixed=cleanItem({title:it.title,price:it.price,shop:d?.seller||it.shop,city:it.city,image:it.image,
+        url:d?.website||d?.url||'',contact:d?.contact,contacts:d?.contact,specs:it.specs},it.source,it.sourceName);
+      if(fixed&&(fixed.url||Object.keys(fixed.contacts||{}).length||fixed.shop!==it.shop)){
+        Object.assign(it,fixed,{resolveUrl:it.resolveUrl,_resolved:true});
+        if(!$('#modal').hidden)openProductDetail(it,false);
+      }
+    }).catch(()=>{});
+  }
   if(push){
     const hash='#p='+encodeProduct(it);
     if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash);
