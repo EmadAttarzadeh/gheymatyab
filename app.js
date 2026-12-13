@@ -425,7 +425,7 @@ input.addEventListener('keydown',e=>{
 });
 
 /* ===== منابع قیمت (نام منبع هرگز به کاربر نشان داده نمیشه) ===== */
-const ACCESSORY=['بند ساعت','بند سیلیکونی','بند چرمی','بند فلزی','بند','کابل','قاب','کاور','گلس','محافظ صفحه','محافظ لنز','محافظ','شارژر','آداپتور','هولدر','پایه نگهدارنده','کیف','برچسب','استیکر','باتری','تاچ و ال سی دی','ال سی دی','قطعه یدکی','فریم','شیشه محافظ','شیشه','داک شارژ','استند','لنز محافظ','کانکتور','مبدل','فلت','بازر','برد شارژ','برد','بلندگو','سنسور','سوکت','درگاه شارژ','خشاب سیم','درب پشت','شاسی','قطعه','لوازم جانبی','اکسسوری','کیت تعمیر','ابزار تعمیر','موتور ویبره','سیم کارت خوان'];
+const ACCESSORY=['بند ساعت','بند سیلیکونی','بند چرمی','بند فلزی','بند','کابل','قاب','کاور','گلس','محافظ صفحه','محافظ لنز','محافظ','شارژر','آداپتور','هولدر','پایه نگهدارنده','کیف','برچسب','استیکر','باتری','تاچ و ال سی دی','ال سی دی','قطعه یدکی','فریم','شیشه محافظ','شیشه','داک شارژ','استند','لنز محافظ','کانکتور','مبدل','فلت','بازر','برد شارژ','برد','بلندگو','سنسور','سوکت','درگاه شارژ','خشاب سیم','درب پشت','شاسی','قطعه','لوازم جانبی','اکسسوری','کیت تعمیر','ابزار تعمیر','موتور ویبره','سیم کارت خوان','پیچ قاب','پیچ','دوربین عقب','دوربین جلو','اسپیکر بالا','اسپیکر مکالمه','هندزفری','cover back','earpiece'];
 const PRODUCT_TYPES=['گوشی','موبایل','ساعت هوشمند','مچ بند هوشمند','مچ‌بند هوشمند','لپ تاپ','لپ‌تاپ','تبلت','هدفون','ایرپاد','هندزفری','تلویزیون','یخچال','ماشین لباسشویی','کنسول','دوربین','اسپیکر','مانیتور','کیبورد','ماوس'];
 function isAccessory(title){
   const t=norm(title).replace(/قابلیت/g,'');
@@ -700,7 +700,8 @@ function cleanItem(it,source,sourceName){
   const hasContact=Object.keys(contacts).length>0;
   const resolveUrl=typeof it.resolveUrl==='string'&&it.resolveUrl.startsWith('/resolve?')?it.resolveUrl:'';
   if(shop==='فروشنده آنلاین'&&!url&&!hasContact&&!resolveUrl&&!it.contactPending)return null;
-  let title=decodeText(it.title).replace(/\s*(از\s*)?[۰-۹0-9]{1,3}(?:[,٬٫][۰-۹0-9]{3})+\s*تومان\s*$/,'').trim().slice(0,220);
+  let title=decodeText(it.title).replace(/<[^>]*>.*$/,'').replace(/\s+[۰-۹0-9]{1,3}(?:[,٬٫][۰-۹0-9]{3})+\s*تومان.*$/,'').replace(/\s*(از\s*)?[۰-۹0-9]{1,3}(?:[,٬٫][۰-۹0-9]{3})+\s*تومان\s*$/,'').trim().slice(0,220);
+  if(/^(https?:\/\/|www\.)/i.test(title)||/(torob\.com|emalls\.ir|storeyab\.com|basalam\.com)/i.test(title))return null;
   AGGREGATOR_NAMES.forEach(n=>{title=title.split(n).join('فروشگاه');});
   return{
     title,price:Math.round(num(it.price)),
@@ -796,6 +797,13 @@ function genericItems(data,source,sourceName){
 }
 /* سرور واسط: پاسخ {sources:{...}} با کلیدهای داخلی، برچسب نمایشی همیشه عمومی هست */
 async function searchViaApi(q,retried){
+  if(retried)return searchViaApiOnce(q,true);
+  const variant=q.replace(/\biphone\b/i,'گوشی آیفون').replace(/\bsamsung\b/i,'گوشی سامسونگ').replace(/\bpoco\b/i,'گوشی پوکو').replace(/\bxiaomi\b/i,'گوشی شیائومی');
+  if(variant===q)return searchViaApiOnce(q,false);
+  const [main,extra]=await Promise.all([searchViaApiOnce(q,true).catch(()=>[]),searchViaApiOnce(variant,true).catch(()=>[])]);
+  const seen=new Set();return [...main,...extra].filter(it=>{const k=norm(it.title)+'|'+it.price+'|'+norm(it.shop);if(seen.has(k))return false;seen.add(k);return true;});
+}
+async function searchViaApiOnce(q,retried){
   const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q)+'&limit=80&resolve=0',35000);
   const sources=data?.sources||{};
   const items=[];
