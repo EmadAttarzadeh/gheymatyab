@@ -435,8 +435,9 @@ function isAccessory(title){
   if(!hasAcc)return false;
   /* خود محصوله و فقط توی توضیحش از بند یا قاب گفته، مثلا ساعت هوشمند با بند سیلیکونی */
   const startsProduct=PRODUCT_TYPES.some(p=>t.startsWith(norm(p)));
-  const STRONG=['قاب','کاور','گلس','محافظ صفحه','هولدر','کیف','برچسب','استیکر','قطعه یدکی','لوازم جانبی'];
-  if(STRONG.some(x=>t.includes(norm(x))))return true;
+  const STRONG=['قاب','کاور','گلس','محافظ صفحه','هولدر','کیف','برچسب','استیکر','قطعه یدکی','لوازم جانبی','هندزفری','دوربین عقب','دوربین جلو','اسپیکر بالا','اسپیکر مکالمه','پیچ','خشاب سیم','درب پشت','تاچ و ال سی دی','باتری','برد شارژ','کانکتور','فلت'];
+  if(ACCESSORY.some(a=>t.startsWith(norm(a))))return true;
+  if(STRONG.some(x=>t.includes(norm(x)))&&!PRODUCT_TYPES.some(p=>t.startsWith(norm(p))&&!STRONG.some(x=>norm(p).includes(norm(x)))))return true;
   if(startsProduct&&!t.includes('مناسب برای')&&!t.includes('مناسب جهت'))return false;
   /* وسیله جانبی اول عنوان اومده، مثلا بند سیلیکونی ساعت یا قاب گوشی */
   if(ACCESSORY.some(a=>head.includes(norm(a))))return true;
@@ -655,6 +656,7 @@ function shopNameFrom(it,url){
   for(const c of cands){
     let name=decodeText(c);
     name=name.replace(/^(خرید از|در)\s+/,'').replace(/^(فروشگاه|فروشنده)[:：]\s*/,'').trim();
+    const half=name.length/2;if(Number.isInteger(half)&&name.slice(0,half).trim()===name.slice(half).trim())name=name.slice(0,half).trim();
     if(name&&name.length<=60&&!isAggregatorName(name)&&!/^(فروشگاه|فروشنده)( تاییدشده| تایید شده)?$/.test(name))return name;
   }
   const host=hostOf(url);
@@ -804,7 +806,7 @@ async function searchViaApi(q,retried){
   const seen=new Set();return [...main,...extra].filter(it=>{const k=norm(it.title)+'|'+it.price+'|'+norm(it.shop);if(seen.has(k))return false;seen.add(k);return true;});
 }
 async function searchViaApiOnce(q,retried){
-  const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q)+'&limit=80&resolve=0',35000);
+  const data=await fetchJSON(API_BASE.replace(/\/$/,'')+'/search?q='+encodeURIComponent(q)+'&limit=80&resolve=12',35000);
   const sources=data?.sources||{};
   const items=[];
   /* پاسخ تازه سرور فروشنده‌ها رو بالای پاسخ میده: sellers/stores/results */
@@ -1232,6 +1234,22 @@ function renderFavs(){
 }
 $('#favBtn').addEventListener('click',()=>$('#favorites').scrollIntoView({behavior:'smooth'}));
 
+async function enrichUnknown(items,query){
+  const cands=items.filter(it=>it.resolveUrl&&!it._resolved&&(it.shop==='فروشنده آنلاین'||!exactProductUrl(it.url||'')))
+    .sort((a,b)=>relevance(a.title,query).tier-relevance(b.title,query).tier||a.price-b.price).slice(0,24);
+  for(let i=0;i<cands.length;i+=6){
+    await Promise.all(cands.slice(i,i+6).map(async it=>{
+      it._resolved=true;
+      try{
+        const d=await fetchJSON(API_BASE.replace(/\/$/,'')+it.resolveUrl,15000);
+        const fixed=cleanItem({title:it.title,price:it.price,shop:d?.seller||d?.shop||it.shop,city:d?.city||it.city,image:it.image,
+          url:d?.website||d?.url||d?.link||'',contact:d?.contact,contacts:d?.contact,specs:it.specs},it.source,it.sourceName);
+        if(fixed)Object.assign(it,fixed,{resolveUrl:it.resolveUrl,_resolved:true});
+      }catch(e){}
+    }));
+  }
+  return items;
+}
 /* ===== نتیجه‌ها ===== */
 let allItems=[],currentQuery='',sortAsc=true;
 const PAGE_SIZE=12;let shownCount=PAGE_SIZE,currentItems=[],currentCheapest=null,loadObserver=null;
@@ -1279,7 +1297,7 @@ function renderResults(scroll=true,reset=scroll){
   shownCount=Math.max(PAGE_SIZE,Math.min(shownCount,items.length||PAGE_SIZE));
   $('#resultsSection').hidden=false;
   $('#resultsTitle').textContent='قیمتای «'+currentQuery+'»';
-  const shopCount=new Set(items.map(i=>i.shop)).size;
+  const shopCount=new Set(items.map(i=>i.shop).filter(x=>x&&x!=='فروشنده آنلاین')).size;
   $('#resultsMeta').textContent=faNum(items.length)+' نتیجه از '+faNum(shopCount)+' فروشگاه، اول خود محصول و مرتبط‌ترینا، بعد '+(sortAsc?'ارزون‌ترین':'گرون‌ترین');
   /* خلاصه قیمت از خود محصول حساب میشه، نه وسایل جانبی */
   const tier0=/\d/.test(currentQuery)?items.filter(i=>!i._accessory&&i._tier===0):[];
@@ -1290,7 +1308,7 @@ function renderResults(scroll=true,reset=scroll){
   if(prices.length){
     const median=prices[Math.floor(prices.length/2)];
     [['ارزون‌ترین',faNum(prices[0])+' تومان',true],['قیمت میانی',faNum(median)+' تومان',false],
-     ['گرون‌ترین',faNum(prices[prices.length-1])+' تومان',false],['تعداد نتیجه',faNum(prices.length),false]
+     ['گرون‌ترین',faNum(prices[prices.length-1])+' تومان',false],['تعداد نتیجه',faNum(items.length),false]
     ].forEach(([labelText,value,best])=>{
       const d=document.createElement('div');d.className='sum-card'+(best?' best':'');
       const s=document.createElement('small');s.textContent=labelText;
@@ -1394,6 +1412,8 @@ async function doSearch(raw){
   allItems=allItems.filter(it=>{const k=it.source+'|'+norm(it.title)+'|'+it.price;if(seen.has(k))return false;seen.add(k);return true;});
   status.hidden=true;
   if(allItems.length){
+    p.textContent='داریم فروشنده و لینک خریدا رو کامل می‌کنیم...';status.hidden=false;
+    await enrichUnknown(allItems,q).catch(()=>{});status.hidden=true;
     rebuildSourceFilter();
     recordHistory(q,Math.min(...allItems.filter(i=>!relevance(i.title,q).accessory).map(i=>i.price).concat(allItems.map(i=>i.price))));
     renderResults();
